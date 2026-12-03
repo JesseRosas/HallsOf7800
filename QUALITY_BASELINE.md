@@ -19,7 +19,7 @@ The following metrics establish the initial baseline for The Halls of 7800 befor
 | Overall coverage (VS Code aggregate) | 29.37% |
 | Reported bugs | 5 |
 
-The test directory contains 13 Java files, including the `ScriptedRng.java` file. The measurements above establish the baseline prior to any modifications or implementations. Measurements all taken directly from JUnit.
+The test directory contains 13 Java files, including the `ScriptedRng.java` file. The measurements above establish the baseline prior to any modifications or implementations. Measurements all taken directly from JaCoCo.
 
 ## Reported Bugs
 
