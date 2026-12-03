@@ -13,7 +13,6 @@
 ## Testing and Quality Assurance
 - Add or update JUnit tests for defect fixes, new functionality, and significant behavior changes.
 - Apply boundary-value analysis, input-space partitioning, structural testing, and combinatorial testing where appropriate.
-- Use deterministic test inputs and random seeds where practical.
 - Run `./mvnw -B clean test` to verify changes.
 - Review JaCoCo coverage, PIT mutation testing, and SpotBugs findings where relevant.
 - Do not remove, disable, or weaken tests merely to make a build pass.
@@ -29,6 +28,6 @@
 - Divide tasks into manageable steps and obtain user approval before advancing to the next step.
 - Explain significant changes, assumptions, risks, and testing results concisely.
 - Report failed tests, unresolved findings, and verification limitations accurately. Never fabricate results.
-- Obtain user approval before major architectural changes or committing, pushing, or merging changes.
+- Obtain FULL user approval from developer before major architectural changes or committing, pushing, or merging changes.
 - The developer is responsible for reviewing and accepting all AI-generated work.
-- Update these instructions as project requirements and quality practices evolve.
+
