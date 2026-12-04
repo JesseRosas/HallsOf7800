@@ -67,3 +67,34 @@ Warnings are potential weaknesses, not confirmed defects. Investigate relevant f
 ## Engineering and Verification
 
 Track significant work through GitHub Issues, follow `AGENTS.md`, and make focused commits referencing relevant Issues. Review AI-generated changes before acceptance. Run appropriate JUnit, JaCoCo, PIT, and SpotBugs checks, and close Issues only after verification. Preserve the original baseline for the final comparison and adjust this plan when new evidence justifies a change.
+
+## Risk Assessment and Prioritization Method
+
+To make prioritization consistent, quality improvement opportunities are evaluated using four considerations:
+
+| Factor | Assessment criteria |
+|---|---|
+| Severity | How seriously the problem affects gameplay, reliability, or maintainability. |
+| Likelihood | How likely the problem is to occur during normal or expected use. |
+| Quality impact | How much the problem affects reliability, testability, maintainability, or overall software quality. |
+| Implementation effort | The estimated effort and risk involved in addressing the problem. |
+
+### Prioritization Guidelines
+
+- **High priority:** Problems that threaten player progress, cause loss of resources or game state, prevent important gameplay functionality, or expose significant weaknesses in core software quality.
+- **Medium priority:** Problems that affect specific gameplay scenarios or supporting functionality but have a more limited impact.
+- **Low priority:** Minor issues with limited impact, cosmetic concerns, or findings that require additional investigation before changes are justified.
+
+### Evidence-Based Decision Making
+
+Priorities are based on the initial quality measurements, beta-user reports, existing test results, static-analysis findings, and investigation of the application.
+
+Implementation effort is considered when planning the order of work, but high-impact reliability problems should not be ignored simply because they require more effort.
+
+Priorities may be revised as defects are reproduced, additional tests are written, and new evidence becomes available.
+
+### Traceability and Verification
+
+Each significant improvement should be connected to a GitHub Issue describing the problem, its impact, and the expected outcome. Work should be considered complete only after appropriate testing or analysis provides evidence that the improvement is effective.
+
+The initial quality baseline will remain unchanged so that final measurements can be compared against the original system.
