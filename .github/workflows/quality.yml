@@ -41,11 +41,11 @@ jobs:
           path: target/pit-reports/
       
       - name: Run SpotBugs
-        run: ./mvnw -B spotbugs:spotbugs -Dspotbugs.htmlOutput=true
+        run: ./mvnw spotbugs:spotbugs
 
-      - name: Upload SpotBugs report
-        uses: actions/upload-artifact@v4
+      - name: Upload SpotBugs SARIF results
+        if: ${{ always() && hashFiles('target/spotbugs.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@v4
         with:
-          name: spotbugs-report
-          path: target/reports/spotbugs.html
-          if-no-files-found: error
+          sarif_file: target/spotbugs.sarif
+          category: spotbugs
