@@ -47,9 +47,19 @@ The PIT 1.30.1 HTML report supplied for Task 2 recorded the following results.
 
 The tests killed 9% of all mutations and 40% of mutations in code they exercised. This indicates gaps in both the code the suite reaches and its ability to detect behavior changes in covered code. The lowest test strength among packages with covered mutations was in `progression` (5%, 1 / 22), `quest` (6%, 1 / 18), and `gen` (11%, 23 / 216). PIT displays 100% test strength for `app`, `ui`, and `ui.audio` because each had zero covered mutations (0 / 0).
 
+## Initial SpotBugs Static Analysis Results
+
+The SpotBugs 4.10.4 report supplied for Task 2 analyzed 172 classes across 14 packages and 8,729 lines of code. It recorded 48 warnings (0 high priority and 48 medium priority), a density of 5.50 warnings per 1,000 lines of non-commenting source statements.
+
+| Warning type | Count | What it indicates |
+|---|---:|---|
+| Bad practice | 24 | Constructor exceptions may leave objects partially initialized. |
+| Malicious code vulnerability | 21 | Returning or storing references to mutable objects may expose internal state to unintended changes. |
+| Dodgy code | 3 | Catching `NullPointerException`, casting after integer division, and checking oddness in a way that fails for negative values warrant review. |
+
 ## Overall Quality Assessment and Areas for Improvement
 
-The GitHub Actions workflow runs JUnit, JaCoCo, and PIT. With only 14 test methods across 125 Java source files, the current test suite is limited relative to the size of the application. Statement coverage is 32.54%, function coverage is 36.64%, and branch coverage is 20.60%. Branch coverage is the weakest of these metrics, indicating that many decision outcomes remain untested. The PIT results show that most mutations in covered code also escaped detection. The five reported bugs indicate weaknesses in gameplay reliability and state management.
+The GitHub Actions workflow runs JUnit, JaCoCo, PIT, and SpotBugs. With only 14 test methods across 125 Java source files, the current test suite is limited relative to the size of the application. Statement coverage is 32.54%, function coverage is 36.64%, and branch coverage is 20.60%. Branch coverage is the weakest of these metrics, indicating that many decision outcomes remain untested. The PIT results show that most mutations in covered code also escaped detection. The five reported bugs indicate weaknesses in gameplay reliability and state management. SpotBugs identifies potential weaknesses in object initialization, encapsulation, and edge-case handling. Each warning requires review to establish whether it represents a defect and what impact it has.
 
 Coverage varies substantially across packages: `ui` has 0.00% coverage, `util` has 77.40%, and `world` has 65.87% (VS Code aggregate coverage). Classes such as `LineOfSight.java` and `Trap.java` have no recorded coverage. These provide opportunities for targeted testing, with priority given to important gameplay logic.
 
@@ -59,7 +69,8 @@ Areas for improvement include:
 - Investigate and resolve reported bugs, adding regression tests to prevent recurrence.
 - Use boundary-value analysis and input-space partitioning to test normal, invalid and edge-case inputs.
 - Review surviving mutations in `progression`, `quest`, and `gen` to identify missing scenarios and assertions.
-- Track JaCoCo coverage and PIT test strength in continuous integration, and use SpotBugs to identify potential defects and maintainability concerns.
+- Track JaCoCo coverage, PIT test strength, and SpotBugs warnings in continuous integration.
+- Review SpotBugs findings for runtime impact, prioritizing mutable state exposure in `GameSession` and checking whether the flagged edge cases are reachable.
 - Investigate additional weaknesses in combat, inventory, quest progression and save/load functionality.
 
 These initial metrics will be used to guide quality improvements and compare the original application with the final version in Task 8.
