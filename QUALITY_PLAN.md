@@ -98,3 +98,39 @@ Priorities may be revised as defects are reproduced, additional tests are writte
 Each significant improvement should be connected to a GitHub Issue describing the problem, its impact, and the expected outcome. Work should be considered complete only after appropriate testing or analysis provides evidence that the improvement is effective.
 
 The initial quality baseline will remain unchanged so that final measurements can be compared against the original system.
+
+## Additional Source Code Investigation
+
+As part of the Task 3 investigation, the save and replay functionality was inspected by reviewing `RunRecord.java` and `ReplayRunner.java` in the `persist` package.
+
+Two potential quality concerns were identified:
+
+1. **RunRecord.java:** The `parse()` method accepts nonblank action strings without validating their format before adding them to the action list. This could allow malformed actions to be accepted when loading a run record.
+
+2. **ReplayRunner.java:** The `replay(RunRecord record, int steps)` method uses `Math.min()` to limit the requested number of replay steps. Negative step counts result in no actions being replayed, while excessive step counts are silently capped at the available number of actions.
+
+### Quality Impact
+
+These behaviors raise questions about input validation and error handling when processing saved-game and replay data.
+
+Malformed action tokens may be accepted during parsing and only cause problems when replayed. Unexpected step counts may also produce results different from what a caller intended.
+
+### Priority
+
+**Medium — Further investigation required.**
+
+These behaviors may be intentional, so they should not automatically be treated as confirmed defects.
+
+### Planned Improvements
+
+- Review existing tests for run-record parsing and replay.
+- Investigate how malformed action tokens are handled.
+- Determine the expected behavior for negative and excessive replay step counts.
+- Apply boundary-value analysis.
+- Add regression tests for any confirmed weaknesses.
+
+### Verification
+
+Any resulting changes should be verified using JUnit 5 regression tests. Existing save/load and replay behavior must continue to work correctly.
+
+This investigation will be tracked through a GitHub Issue and used to inform future quality improvement priorities.
