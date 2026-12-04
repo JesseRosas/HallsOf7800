@@ -1,0 +1,69 @@
+# Quality Improvement Plan — The Halls of 7800
+
+## Purpose
+
+Task 3 establishes the priorities for subsequent software quality improvements using the initial measurements in `QUALITY_BASELINE.md`, beta-user bug reports, and GitHub Issues. Priorities are based on severity, likelihood, quality impact, and implementation effort, and may change as further evidence becomes available.
+
+## Reported Bug Priorities
+
+| Reported bug | Priority | Rationale | Status |
+|---|---|---|---|
+| Continue loads incorrect game state | High | Incorrect restoration can compromise player progress and save reliability. | Planned |
+| Lost gold buying from Conover | High | Failed purchases can deduct gold without providing an item. | Planned |
+| Archivist incorrectly counts stacked pages | High | Incorrect counting prevents quest completion. | Planned |
+| Trapdoor bypasses guardian | Medium | Players can bypass intended floor progression requirements. | Planned |
+| Shield does not stop poison | Medium | Fully absorbed attacks can incorrectly apply poison. | Resolved early in commit `8aff36f`; counts toward Task 6. |
+
+Verify each remaining fix through regression testing and document the evidence in its corresponding GitHub Issue.
+
+## Testing Priorities
+
+The initial suite contains 14 test methods. Initial PIT mutation coverage is 9%, indicating substantial opportunities to improve both test reach and effectiveness.
+
+| Priority | Packages | Rationale |
+|---|---|---|
+| High | `quest`, `progression`, `engine`, `combat`, `persist`, `item` | Core gameplay and state management; low coverage or mutation effectiveness. Quest and progression each have only 1% mutation coverage. |
+| Medium | `gen`, `entity`, `effect` | Important supporting behavior; generation and entity tests show particularly weak mutation effectiveness. |
+| Low | `world`, `util` | Comparatively stronger line coverage; investigate specific weaknesses where warranted. |
+
+### Proposed Quality Targets
+
+| Metric | Initial baseline | Target |
+|---|---:|---:|
+| Statement coverage | 32.54% | 50% |
+| Branch coverage | 20.60% | 35% |
+| Function coverage | 36.64% | 50% |
+| PIT mutation coverage | 9% | 20% |
+| PIT test strength | 40% | 60% |
+
+These are working goals, not mandatory requirements or CI thresholds. Use boundary-value analysis (BVA), input-space partitioning (ISP), structural testing, combinatorial testing where appropriate, mutation-guided testing, and regression testing. Prioritize meaningful assertions over coverage alone.
+
+## SpotBugs Priorities
+
+The initial analysis identified 48 medium-priority warnings and no high-priority warnings. The priorities below reflect proposed engineering priorities, not SpotBugs severity ratings.
+
+| Warning type | Count | Priority | Rationale |
+|---|---:|---|---|
+| EI — Exposed internal representation | 12 | High | Mutable internal state may be modified unintentionally. |
+| EI2 — Externally mutable objects | 6 | High | Weakens encapsulation and control of object state. |
+| MS — Mutable static fields | 3 | High | Unintended modifications may affect shared dungeon layouts. |
+| DCN — Catching NullPointerException | 1 | Medium | May conceal programming errors. |
+| ICAST — Integer division precision loss | 1 | Medium | May produce inaccurate calculations. |
+| IM — Incorrect odd-number check | 1 | Medium | May mishandle negative inputs. |
+| CT — Constructor exceptions | 24 | Low | May reflect intentional validation; investigate before changing behavior. |
+
+Warnings are potential weaknesses, not confirmed defects. Investigate relevant findings, verify changes with tests, and document justified decisions to retain warnings.
+
+## Implementation Roadmap
+
+| Task | Planned work |
+|---|---|
+| 4 — New SQA tool | Evaluate and integrate an additional tool or technique; use its findings to guide improvements. Tool selection remains open. |
+| 5 — Overall quality improvement | Expand the JUnit suite, investigate significant SpotBugs findings, and address relevant findings from the new tool. |
+| 6 — Defect resolution | Resolve prioritized reported and discovered defects; review the completed shield fix and its regression protection. |
+| 7 — Feature and Easter egg | Select one product feature and implement a small Easter egg, with appropriate verification and GitHub Issues. |
+| 8 — Final quality assessment | Repeat comparable baseline measurements, evaluate improvements, and document remaining risks. |
+
+## Engineering and Verification
+
+Track significant work through GitHub Issues, follow `AGENTS.md`, and make focused commits referencing relevant Issues. Review AI-generated changes before acceptance. Run appropriate JUnit, JaCoCo, PIT, and SpotBugs checks, and close Issues only after verification. Preserve the original baseline for the final comparison and adjust this plan when new evidence justifies a change.
