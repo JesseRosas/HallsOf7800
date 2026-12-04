@@ -31,9 +31,25 @@ The following five bugs are documented in `BUGS.md` and describe problems report
 4. **Continue loads an incorrect game state:** Continuing a saved game may restore an incorrect player position, health or monster state instead of restoring the game exactly as it was saved.
 5. **Trapdoor bypasses a guardian:** Players can fall through a hidden trapdoor to the next floor without defeating the current floor's guardian, bypassing a required progression mechanic.
 
+## Initial PIT Mutation Testing Results
+
+The PIT 1.30.1 HTML report supplied for Task 2 recorded the following results.
+
+| Metric | Initial Value |
+|---|---:|
+| Classes analyzed | 114 |
+| Total mutations | 5,196 |
+| Mutations killed | 442 |
+| Mutations not killed | 4,754 |
+| Mutation coverage | 442 / 5,196 (9%) |
+| Line coverage | 1,749 / 6,005 (29%) |
+| Test strength | 442 / 1,115 (40%) |
+
+The tests killed 9% of all mutations and 40% of mutations in code they exercised. This indicates gaps in both the code the suite reaches and its ability to detect behavior changes in covered code. The lowest test strength among packages with covered mutations was in `progression` (5%, 1 / 22), `quest` (6%, 1 / 18), and `gen` (11%, 23 / 216). PIT displays 100% test strength for `app`, `ui`, and `ui.audio` because each had zero covered mutations (0 / 0).
+
 ## Overall Quality Assessment and Areas for Improvement
 
-The application has an existing JUnit test suite and basic continuous integration workflow. However, with only 14 test methods across 125 Java source files, the current test suite is limited relative to the size of the application. Statement coverage is 32.54%, function coverage is 36.64%, and branch coverage is 20.60%. Branch coverage is the weakest of these metrics, indicating that many decision outcomes remain untested. The five reported bugs also indicate weaknesses in gameplay reliability and state management.
+The GitHub Actions workflow runs JUnit, JaCoCo, and PIT. With only 14 test methods across 125 Java source files, the current test suite is limited relative to the size of the application. Statement coverage is 32.54%, function coverage is 36.64%, and branch coverage is 20.60%. Branch coverage is the weakest of these metrics, indicating that many decision outcomes remain untested. The PIT results show that most mutations in covered code also escaped detection. The five reported bugs indicate weaknesses in gameplay reliability and state management.
 
 Coverage varies substantially across packages: `ui` has 0.00% coverage, `util` has 77.40%, and `world` has 65.87% (VS Code aggregate coverage). Classes such as `LineOfSight.java` and `Trap.java` have no recorded coverage. These provide opportunities for targeted testing, with priority given to important gameplay logic.
 
@@ -42,8 +58,8 @@ Areas for improvement include:
 - Expand the JUnit test suite to improve statement, branch and function coverage.
 - Investigate and resolve reported bugs, adding regression tests to prevent recurrence.
 - Use boundary-value analysis and input-space partitioning to test normal, invalid and edge-case inputs.
-- Use PIT mutation testing to evaluate test effectiveness and SpotBugs to identify potential defects and maintainability concerns.
-- Improve the continuous integration workflow to automate testing and quality analysis.
+- Review surviving mutations in `progression`, `quest`, and `gen` to identify missing scenarios and assertions.
+- Track JaCoCo coverage and PIT test strength in continuous integration, and use SpotBugs to identify potential defects and maintainability concerns.
 - Investigate additional weaknesses in combat, inventory, quest progression and save/load functionality.
 
 These initial metrics will be used to guide quality improvements and compare the original application with the final version in Task 8.
