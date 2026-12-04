@@ -109,6 +109,8 @@ Two potential quality concerns were identified:
 
 2. **ReplayRunner.java:** The `replay(RunRecord record, int steps)` method uses `Math.min()` to limit the requested number of replay steps. Negative step counts result in no actions being replayed, while excessive step counts are silently capped at the available number of actions.
 
+GitHub Issue #14 tracks the investigation into validation of saved-game replay actions.
+
 ### Quality Impact
 
 These behaviors raise questions about input validation and error handling when processing saved-game and replay data.
