@@ -40,13 +40,12 @@ jobs:
           name: pit-report
           path: target/pit-reports/
       
-      - name: Locate SpotBugs report
-        run: find target -iname "*spotbugs*"
+      - name: Run SpotBugs
+        run: ./mvnw -B spotbugs:spotbugs -Dspotbugs.htmlOutput=true
 
       - name: Upload SpotBugs report
-        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: spotbugs-report
-          path: target/**/spotbugs.html
+          path: target/reports/spotbugs.html
           if-no-files-found: error
