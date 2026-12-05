@@ -182,3 +182,51 @@ Limitations and Future Work
 The current property verifies that valid generated run records can be serialized and parsed back into equivalent records. It does not yet test malformed records or every possible invalid input.
 
 Future work could expand property-based testing to cover invalid action strings, boundary conditions, and other persistence operations.
+
+## Task 5 – Overall Software Quality Improvements
+
+### Test Coverage and Regression Protection
+
+The initial quality baseline identified limited automated test coverage as an area for improvement. To strengthen reliability and regression protection, four new JUnit test classes were added to the project.
+
+The new test classes cover:
+
+- `ConversationsTest.java` – tests NPC dialogue and quest-starting behavior.
+- `ShopTest.java` – tests shop stock, pricing, buying, selling, and item labels.
+- `QuestLogTest.java` – tests quest tracking, mutant kills, vault unlocks, and quest-related flags.
+- `QuestTest.java` – tests quest states, progress boundaries, completion, and invalid transitions.
+
+### Verification Results
+
+The full test suite was executed using:
+
+`.\mvnw.cmd clean test`
+
+Results:
+- 51 tests executed.
+- 0 failures.
+- 0 errors.
+- 1,000 jqwik property checks passed.
+- Maven reported BUILD SUCCESS.
+
+### Coverage Improvements
+
+JaCoCo was used to evaluate the impact of the additional tests.
+
+The quest package instruction coverage increased from 21% in the earlier report to 57% after the additional Conversations, Shop, and QuestLog tests.
+
+Quest package branch coverage increased from 7% to 33% over the same comparison.
+
+The Shop class improved from 0% to 89% instruction coverage after adding ShopTest.
+
+### Quality Benefits
+
+These tests improve regression protection for important gameplay systems, especially NPC interactions, shop transactions, and quest progression.
+
+They also provide stronger automated verification of normal behavior, boundary conditions, and invalid operations.
+
+The improvements were selected based on the initial JaCoCo findings, which identified the quest package as an area with significant untested code.
+
+### Remaining Limitations
+
+Although coverage improved, some application code remains insufficiently tested. The project should continue to prioritize high-risk code paths and expand testing where additional evidence shows a meaningful quality benefit.
