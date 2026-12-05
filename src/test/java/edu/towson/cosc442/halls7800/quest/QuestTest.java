@@ -3,83 +3,98 @@ package edu.towson.cosc442.halls7800.quest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import edu.towson.cosc442.halls7800.entity.MonsterType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class QuestLogTest {
+class QuestTest {
 
-    private QuestLog questLog;
+    private Quest quest;
 
     @BeforeEach
     void setUp() {
-        questLog = new QuestLog();
+        quest = new Quest(Quest.Id.MUTATION_TRIAL);
     }
 
     @Test
-    void allQuestsStartAsNotStarted() {
-        for (Quest.Id id : Quest.Id.values()) {
-            assertEquals(Quest.State.NOT_STARTED, questLog.state(id));
-        }
+    void newQuestStartsNotStarted() {
+        assertEquals(Quest.State.NOT_STARTED, quest.state());
+        assertEquals(0, quest.progress());
+        assertFalse(quest.isOpen());
     }
 
     @Test
-    void noQuestsAreInitiallyStarted() {
-        assertTrue(questLog.started().isEmpty());
+    void startingQuestMakesItActive() {
+        quest.start();
+
+        assertEquals(Quest.State.ACTIVE, quest.state());
+        assertTrue(quest.isOpen());
     }
 
     @Test
-    void startedReturnsQuestsThatHaveBeenStarted() {
-        questLog.get(Quest.Id.MUTATION_TRIAL).start();
-        questLog.get(Quest.Id.CARTOGRAPHY).start();
+    void startingAnAlreadyStartedQuestDoesNotChangeIt() {
+        quest.start();
+        quest.start();
 
-        assertEquals(2, questLog.started().size());
+        assertEquals(Quest.State.ACTIVE, quest.state());
     }
 
     @Test
-    void mutantKillsCountOnlyWhileMutationTrialIsOpen() {
-        questLog.onMonsterKilled(MonsterType.MUTANT);
-        assertEquals(0, questLog.mutantsKilled());
+    void reachingGoalMakesQuestReady() {
+        quest.start();
+        quest.setProgress(3);
 
-        questLog.get(Quest.Id.MUTATION_TRIAL).start();
-        questLog.onMonsterKilled(MonsterType.MUTANT);
-        questLog.onMonsterKilled(MonsterType.MUTANT);
-
-        assertEquals(2, questLog.mutantsKilled());
+        assertEquals(Quest.State.READY, quest.state());
+        assertEquals(3, quest.progress());
     }
 
     @Test
-    void nonMutantKillsDoNotCount() {
-        questLog.get(Quest.Id.MUTATION_TRIAL).start();
+    void progressIsClampedToGoal() {
+        quest.start();
+        quest.setProgress(10);
 
-        questLog.onMonsterKilled(MonsterType.values()[0]);
-
-        assertEquals(0, questLog.mutantsKilled());
+        assertEquals(3, quest.progress());
+        assertEquals(Quest.State.READY, quest.state());
     }
 
     @Test
-    void vaultUnlocksAreCounted() {
-        questLog.onVaultUnlocked();
-        questLog.onVaultUnlocked();
+    void negativeProgressIsClampedToZero() {
+        quest.start();
+        quest.setProgress(-5);
 
-        assertEquals(2, questLog.vaultsUnlocked());
+        assertEquals(0, quest.progress());
+        assertEquals(Quest.State.ACTIVE, quest.state());
     }
 
     @Test
-    void mutantReleaseFlagCanBeSet() {
-        assertFalse(questLog.mutantsReleased());
+    void losingProgressReturnsReadyQuestToActive() {
+        quest.start();
+        quest.setProgress(3);
+        quest.setProgress(2);
 
-        questLog.markMutantsReleased();
-
-        assertTrue(questLog.mutantsReleased());
+        assertEquals(Quest.State.ACTIVE, quest.state());
+        assertEquals(2, quest.progress());
     }
 
     @Test
-    void tigerBlessingFlagCanBeSet() {
-        assertFalse(questLog.tigerBlessingUsed());
+    void completedQuestCannotBeChangedByProgress() {
+        quest.start();
+        quest.setProgress(3);
+        quest.complete();
+        quest.setProgress(1);
 
-        questLog.markTigerBlessingUsed();
+        assertEquals(Quest.State.COMPLETED, quest.state());
+        assertEquals(3, quest.progress());
+    }
 
-        assertTrue(questLog.tigerBlessingUsed());
+    @Test
+    void completingQuestBeforeReadyThrowsException() {
+        quest.start();
+
+        assertThrows(IllegalStateException.class, () -> quest.complete());
+    }
+
+    @Test
+    void nullQuestIdThrowsException() {
+        assertThrows(NullPointerException.class, () -> new Quest(null));
     }
 }
