@@ -58,7 +58,7 @@ Warnings are potential weaknesses, not confirmed defects. Investigate relevant f
 
 | Task | Planned work |
 |---|---|
-| 4 — New SQA tool | Evaluate and integrate an additional tool or technique; use its findings to guide improvements. Tool selection remains open. |
+| 4 — New SQA tool | Evaluate and integrate an additional tool or technique; use its findings to guide improvements. jqwik property-based testing selected and integrated.|
 | 5 — Overall quality improvement | Expand the JUnit suite, investigate significant SpotBugs findings, and address relevant findings from the new tool. |
 | 6 — Defect resolution | Resolve prioritized reported and discovered defects; review the completed shield fix and its regression protection. |
 | 7 — Feature and Easter egg | Select one product feature and implement a small Easter egg, with appropriate verification and GitHub Issues. |
@@ -136,3 +136,49 @@ These behaviors may be intentional, so they should not automatically be treated 
 Any resulting changes should be verified using JUnit 5 regression tests. Existing save/load and replay behavior must continue to work correctly.
 
 This investigation will be tracked through a GitHub Issue and used to inform future quality improvement priorities.
+
+Task 4 — New SQA Tool: jqwik Property-Based Testing
+
+Tool Selection
+
+jqwik was selected as an additional software quality assurance tool because it provides property-based testing for Java applications. Unlike traditional unit tests that use a small number of manually selected inputs, jqwik automatically generates many different inputs to test whether a property consistently holds.
+
+This is useful for The Halls of 7800 because the application processes different game seeds, player names, difficulties, and recorded actions.
+
+Integration
+
+jqwik version 1.9.3 was added to the Maven project as a test dependency in pom.xml.
+
+A new property-based test class, RunRecordPropertyTest.java, was created in the persistence test package.
+
+The test uses automatically generated values to verify that a RunRecord can be converted to text and parsed back into an equivalent record.
+
+Testing Results
+
+The property-based test was executed using:
+
+.\mvnw.cmd clean test
+
+Results:
+
+jqwik generated 1,000 test cases.
+
+All 1,000 property checks passed.
+
+The complete project test suite passed 16 tests.
+
+Zero failures and zero errors.
+
+Maven reported BUILD SUCCESS.
+
+Quality Benefits
+
+Using jqwik provides additional testing beyond manually selected examples. Automatically generated inputs can help expose unexpected combinations and edge cases that traditional tests might overlook.
+
+The new test provides regression protection for the save-and-parse behavior of run records.
+
+Limitations and Future Work
+
+The current property verifies that valid generated run records can be serialized and parsed back into equivalent records. It does not yet test malformed records or every possible invalid input.
+
+Future work could expand property-based testing to cover invalid action strings, boundary conditions, and other persistence operations.
