@@ -1,3 +1,4 @@
+
 package edu.towson.cosc442.halls7800.engine;
 
 import edu.towson.cosc442.halls7800.progression.Perk;
@@ -28,9 +29,14 @@ public final class CommandCodec {
      * @throws IllegalArgumentException if the token is malformed
      */
     public static Command decode(String token) {
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("Malformed token: token cannot be null or blank");
+        }
+
         String[] parts = token.trim().split(":", 2);
         String code = parts[0];
         String arg = parts.length > 1 ? parts[1] : null;
+
         try {
             return switch (code) {
                 case "M" -> new MoveCommand(Direction.valueOf(arg));
@@ -45,7 +51,7 @@ public final class CommandCodec {
                 case "BUY", "SELL", "PERK", "SHOP" -> null;
                 default -> throw new IllegalArgumentException("Unknown token '" + token + "'");
             };
-        } catch (NullPointerException | IllegalArgumentException e) {
+        } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Malformed token '" + token + "'", e);
         }
     }
