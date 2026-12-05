@@ -230,3 +230,17 @@ The improvements were selected based on the initial JaCoCo findings, which ident
 ### Remaining Limitations
 
 Although coverage improved, some application code remains insufficiently tested. The project should continue to prioritize high-risk code paths and expand testing where additional evidence shows a meaningful quality benefit.
+
+### Static Analysis Improvements – SpotBugs
+
+SpotBugs initially reported 48 medium-priority findings.
+One finding in RoomDecorator.paintPillars() was caused by
+using `% 2 == 1` to check for odd values.
+
+The condition was changed to use bitwise odd-number checks:
+`(ix & 1) != 0` and `(iy & 1) != 0`.
+
+After the change:
+- SpotBugs findings decreased from 48 to 47.
+- The full test suite passed: 51 tests, 0 failures.
+- The remaining findings require further investigation.
