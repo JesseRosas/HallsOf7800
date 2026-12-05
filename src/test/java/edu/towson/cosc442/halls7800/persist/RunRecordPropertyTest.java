@@ -1,4 +1,3 @@
-
 package edu.towson.cosc442.halls7800.persist;
 
 import edu.towson.cosc442.halls7800.engine.Difficulty;
