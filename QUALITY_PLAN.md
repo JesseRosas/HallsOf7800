@@ -248,3 +248,17 @@ After these changes:
 - Full test suite: 51 tests passed, 0 failures, 0 errors.
 
 The remaining findings were not all addressed because some require broader investigation and changes that could affect existing application behavior.
+
+
+### Final JaCoCo Coverage Reassessment
+
+After adding the new tests and quality improvements, the final JaCoCo report showed:
+
+- Overall instruction coverage: 33% (baseline: 32.54%)
+- Overall branch coverage: 22% (baseline: 20.60%)
+- Quest package instruction coverage: 59%
+- Quest package branch coverage: 37%
+
+Instruction coverage improved by approximately 0.46 percentage points, and branch coverage improved by approximately 1.40 percentage points. The overall targets of 50% instruction coverage and 35% branch coverage were not achieved. However, the quest package showed meaningful improvement from the additional tests.
+
+The results demonstrate progress, while identifying areas that still need additional testing.
