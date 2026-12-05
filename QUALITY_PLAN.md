@@ -234,13 +234,17 @@ Although coverage improved, some application code remains insufficiently tested.
 ### Static Analysis Improvements – SpotBugs
 
 SpotBugs initially reported 48 medium-priority findings.
-One finding in RoomDecorator.paintPillars() was caused by
-using `% 2 == 1` to check for odd values.
 
-The condition was changed to use bitwise odd-number checks:
-`(ix & 1) != 0` and `(iy & 1) != 0`.
+Three findings were investigated and resolved:
 
-After the change:
-- SpotBugs findings decreased from 48 to 47.
-- The full test suite passed: 51 tests, 0 failures.
-- The remaining findings require further investigation.
+1. **RoomDecorator.java:** Replaced the odd-number check using `% 2 == 1` with bitwise checks to handle negative values correctly.
+2. **SymbolLegend.java:** Corrected integer division by casting to `double` before division to preserve decimal precision.
+3. **CommandCodec.java:** Added explicit null and blank-token validation and removed the NullPointerException catch.
+
+After these changes:
+- Initial SpotBugs findings: 48
+- Remaining SpotBugs findings: 45
+- Three findings resolved.
+- Full test suite: 51 tests passed, 0 failures, 0 errors.
+
+The remaining findings were not all addressed because some require broader investigation and changes that could affect existing application behavior.
