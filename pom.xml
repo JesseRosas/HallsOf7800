@@ -15,9 +15,7 @@
         <javafx.version>21.0.13</javafx.version>
         <junit.version>5.14.4</junit.version>
         <main.class>edu.towson.cosc442.halls7800.app.Launcher</main.class>
-        <!-- Run seed passed to the game: ./mvnw javafx:run -Dseed=42 -->
         <seed>random</seed>
-        <!-- Run record for the headless replay tool: ./mvnw -q exec:java -Dreplay=path/to/run.txt -->
         <replay></replay>
     </properties>
 
@@ -42,6 +40,12 @@
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.jqwik</groupId>
+            <artifactId>jqwik</artifactId>
+            <version>1.9.3</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
