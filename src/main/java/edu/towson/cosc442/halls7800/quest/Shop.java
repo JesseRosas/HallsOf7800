@@ -1,3 +1,4 @@
+
 package edu.towson.cosc442.halls7800.quest;
 
 import edu.towson.cosc442.halls7800.entity.Player;
@@ -12,6 +13,7 @@ import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
 import edu.towson.cosc442.halls7800.item.Wand;
 import edu.towson.cosc442.halls7800.util.Rng;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -94,17 +96,23 @@ public class Shop {
         if (index < 0 || index >= stock.size()) {
             return "Conover shrugs. \"Don't have one of those.\"";
         }
+
         Item item = stock.get(index);
         int price = buyPrice(item);
+
         if (player.gold() < price) {
             return "\"That's " + price + " gold. Come back when the purse is heavier.\"";
         }
-        player.spendGold(price);
-        stock.remove(index);
-        id.identify(item);
+
+        // Add the item first so an unsuccessful purchase never deducts gold.
         if (!player.inventory().add(item)) {
             return "\"Your pack's full. Even I can't fit more in there.\"";
         }
+
+        player.spendGold(price);
+        stock.remove(index);
+        id.identify(item);
+
         return "You buy " + item.describe(id) + " for " + price + " gold.";
     }
 

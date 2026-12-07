@@ -1,4 +1,3 @@
-
 package edu.towson.cosc442.halls7800.quest;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -146,5 +145,30 @@ class ShopTest {
         Potion potion = new Potion(Potion.Kind.HEALING, 1);
 
         assertTrue(Shop.label(potion).contains("potion of"));
+    }
+
+    @Test
+    void buyingArmorWithFullInventoryDoesNotDeductGold() {
+        // Fill all 18 inventory slots with weapons.
+        for (int i = 0; i < Inventory.DEFAULT_CAPACITY; i++) {
+            assertTrue(player.inventory().add(
+                    new Weapon(Weapon.Kind.DAGGER, i, true)));
+        }
+
+        assertTrue(player.inventory().isFull());
+
+        // Armor is the item at shop index 10.
+        Item armor = shop.stock().get(10);
+        int originalGold = 1000;
+        int originalStock = shop.stock().size();
+
+        player.addGold(originalGold);
+
+        String result = shop.buy(10, player, identification);
+
+        assertTrue(result.contains("pack's full"));
+        assertEquals(originalGold, player.gold());
+        assertEquals(originalStock, shop.stock().size());
+        assertFalse(player.inventory().contains(armor));
     }
 }
