@@ -1,19 +1,34 @@
 
 package edu.towson.cosc442.halls7800.persist;
 
+import static edu.towson.cosc442.halls7800.world.Direction.EAST;
+import static edu.towson.cosc442.halls7800.world.Direction.NORTH;
+import static edu.towson.cosc442.halls7800.world.Direction.NORTH_EAST;
+import static edu.towson.cosc442.halls7800.world.Direction.NORTH_WEST;
+import static edu.towson.cosc442.halls7800.world.Direction.SOUTH;
+import static edu.towson.cosc442.halls7800.world.Direction.SOUTH_EAST;
+import static edu.towson.cosc442.halls7800.world.Direction.SOUTH_WEST;
+import static edu.towson.cosc442.halls7800.world.Direction.WEST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.engine.Difficulty;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.engine.SearchCommand;
+import edu.towson.cosc442.halls7800.engine.StairsCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
 import edu.towson.cosc442.halls7800.world.Direction;
+import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Trap;
+import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class ReplayRunnerTest {
 
@@ -50,6 +65,78 @@ class ReplayRunnerTest {
 
         RunRecord saved = RunRecord.parse(RunRecord.of(original).toText());
         assertEquals(original.recording(), saved.actions());
+    }
+
+    @Test
+    void savedRunRestoresFloorTwoStateAfterSnare(@TempDir Path saveDirectory) {
+        GameSession original = GameFactory.newGame(61L, "Ada", Difficulty.GRADUATE);
+
+        // Recorded route from the Atrium to the floor 2 snare for seed 61.
+        move(original, NORTH_EAST, 3);
+        move(original, SOUTH_EAST, 1);
+        move(original, NORTH_EAST, 5);
+        move(original, EAST, 4);
+        assertTrue(original.submit(StairsCommand.descend()).performed());
+
+        move(original, NORTH, 2);
+        move(original, WEST, 10);
+        move(original, SOUTH, 4);
+        move(original, SOUTH_EAST, 1);
+        move(original, SOUTH_WEST, 2);
+        move(original, WEST, 8);
+        move(original, NORTH_WEST, 1);
+        move(original, WEST, 1);
+        move(original, SOUTH_WEST, 2);
+        move(original, WEST, 18);
+        move(original, NORTH, 11);
+        move(original, NORTH_EAST, 1);
+        move(original, SOUTH_EAST, 1);
+        move(original, NORTH_EAST, 5);
+        assertTrue(original.submit(StairsCommand.descend()).performed());
+
+        move(original, SOUTH, 1);
+        move(original, SOUTH_WEST, 2);
+        move(original, SOUTH, 7);
+        move(original, EAST, 9);
+        move(original, SOUTH_EAST, 4);
+        move(original, NORTH_EAST, 2);
+        move(original, EAST, 4);
+        move(original, NORTH, 10);
+        move(original, NORTH_EAST, 4);
+        move(original, EAST, 18);
+        move(original, NORTH, 4);
+        move(original, NORTH_EAST, 1);
+
+        assertEquals(2, original.depth());
+        Position snarePosition = new Position(45, 9);
+        assertEquals(snarePosition, original.player().position());
+        Trap trap = original.contents().trapAt(snarePosition);
+        assertNotNull(trap);
+        assertEquals(Trap.Type.SNARE, trap.type());
+        assertTrue(original.player().effects().has(EffectType.STUNNED));
+
+        int turnBeforeWait = original.turn();
+        assertTrue(original.submit(new WaitCommand()).performed());
+        assertEquals(turnBeforeWait + 1, original.turn());
+        assertTrue(original.player().isAlive());
+
+        SaveStore store = new SaveStore(saveDirectory);
+        store.saveRun(RunRecord.of(original));
+        GameSession restored = ReplayRunner.replay(store.loadRun().orElseThrow());
+
+        assertEquals(original.turn(), restored.turn());
+        assertEquals(original.depth(), restored.depth());
+        assertEquals(original.player().position(), restored.player().position());
+        assertEquals(original.player().hp(), restored.player().hp());
+        assertEquals(monsterStates(original), monsterStates(restored));
+    }
+
+    private void move(GameSession session, Direction direction, int times) {
+        MoveCommand command = new MoveCommand(direction);
+        for (int i = 0; i < times; i++) {
+            assertTrue(session.submit(command).performed(),
+                    () -> "Expected " + direction + " to advance turn " + session.turn());
+        }
     }
 
     private List<String> monsterStates(GameSession session) {
