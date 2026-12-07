@@ -1,4 +1,3 @@
-
 package edu.towson.cosc442.halls7800.persist;
 
 import static edu.towson.cosc442.halls7800.world.Direction.EAST;
@@ -11,6 +10,7 @@ import static edu.towson.cosc442.halls7800.world.Direction.SOUTH_WEST;
 import static edu.towson.cosc442.halls7800.world.Direction.WEST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.effect.EffectType;
@@ -20,8 +20,8 @@ import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.engine.SearchCommand;
 import edu.towson.cosc442.halls7800.engine.StairsCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
-import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
+import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Trap;
@@ -129,6 +129,42 @@ class ReplayRunnerTest {
         assertEquals(original.player().position(), restored.player().position());
         assertEquals(original.player().hp(), restored.player().hp());
         assertEquals(monsterStates(original), monsterStates(restored));
+    }
+
+    @Test
+    void parseRejectsUnknownActionToken() {
+        String text = recordText("INVALID_ACTION");
+
+        assertThrows(IllegalArgumentException.class, () -> RunRecord.parse(text));
+    }
+
+    @Test
+    void parseRejectsMalformedMenuAction() {
+        String text = recordText("BUY:not-a-number");
+
+        assertThrows(IllegalArgumentException.class, () -> RunRecord.parse(text));
+    }
+
+    @Test
+    void parseAcceptsValidMenuActions() {
+        String text = recordText(
+                "BUY:0",
+                "SELL:0",
+                "PERK:" + Perk.values()[0].name(),
+                "SHOP:CLOSE");
+
+        RunRecord record = RunRecord.parse(text);
+
+        assertEquals(4, record.actions().size());
+    }
+
+    private String recordText(String... actions) {
+        return RunRecord.HEADER + " " + RunRecord.VERSION + "\n"
+                + "seed=12345\n"
+                + "difficulty=GRADUATE\n"
+                + "name=Ada\n"
+                + String.join("\n", actions)
+                + "\n";
     }
 
     private void move(GameSession session, Direction direction, int times) {

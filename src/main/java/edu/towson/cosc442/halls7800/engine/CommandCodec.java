@@ -1,4 +1,3 @@
-
 package edu.towson.cosc442.halls7800.engine;
 
 import edu.towson.cosc442.halls7800.progression.Perk;
@@ -22,10 +21,10 @@ public final class CommandCodec {
     }
 
     /**
-     * Decodes a timed-command token.
+     * Decodes a timed-command token or validates a menu-action token.
      *
-     * @param token a token such as "M:NORTH", "W" or "U:3"
-     * @return the command, or {@code null} if the token is a menu action instead
+     * @param token a recorded action token
+     * @return the command, or {@code null} if the token is a valid menu action
      * @throws IllegalArgumentException if the token is malformed
      */
     public static Command decode(String token) {
@@ -40,19 +39,55 @@ public final class CommandCodec {
         try {
             return switch (code) {
                 case "M" -> new MoveCommand(Direction.valueOf(arg));
-                case "W" -> new WaitCommand();
-                case "F" -> new SearchCommand();
-                case "G" -> new PickUpCommand();
-                case "S" -> "D".equals(arg) ? StairsCommand.descend() : StairsCommand.ascend();
+                case "W" -> {
+                    requireNoArgument(arg);
+                    yield new WaitCommand();
+                }
+                case "F" -> {
+                    requireNoArgument(arg);
+                    yield new SearchCommand();
+                }
+                case "G" -> {
+                    requireNoArgument(arg);
+                    yield new PickUpCommand();
+                }
+                case "S" -> {
+                    if (!"D".equals(arg) && !"U".equals(arg)) {
+                        throw new IllegalArgumentException("Invalid stairs direction");
+                    }
+                    yield "D".equals(arg) ? StairsCommand.descend() : StairsCommand.ascend();
+                }
                 case "X" -> new CloseDoorCommand("*".equals(arg) ? null : Direction.valueOf(arg));
                 case "R" -> new DropCommand(Integer.parseInt(arg));
                 case "U" -> new UseItemCommand(Integer.parseInt(arg));
                 case "T" -> new ThrowCommand(Integer.parseInt(arg));
-                case "BUY", "SELL", "PERK", "SHOP" -> null;
+                case "BUY", "SELL" -> {
+                    int index = Integer.parseInt(arg);
+                    if (index < 0) {
+                        throw new IllegalArgumentException("Invalid inventory index");
+                    }
+                    yield null;
+                }
+                case "PERK" -> {
+                    Perk.valueOf(arg);
+                    yield null;
+                }
+                case "SHOP" -> {
+                    if (!"CLOSE".equals(arg)) {
+                        throw new IllegalArgumentException("Invalid shop action");
+                    }
+                    yield null;
+                }
                 default -> throw new IllegalArgumentException("Unknown token '" + token + "'");
             };
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | NullPointerException e) {
             throw new IllegalArgumentException("Malformed token '" + token + "'", e);
+        }
+    }
+
+    private static void requireNoArgument(String arg) {
+        if (arg != null) {
+            throw new IllegalArgumentException("Unexpected token argument");
         }
     }
 

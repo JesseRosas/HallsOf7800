@@ -1,5 +1,6 @@
 package edu.towson.cosc442.halls7800.persist;
 
+import edu.towson.cosc442.halls7800.engine.CommandCodec;
 import edu.towson.cosc442.halls7800.engine.Difficulty;
 import edu.towson.cosc442.halls7800.engine.GameSession;
 import java.util.ArrayList;
@@ -84,10 +85,13 @@ public record RunRecord(long seed, Difficulty difficulty, String playerName, Lis
         long seed = Long.parseLong(value(lines[1], "seed"));
         Difficulty difficulty = Difficulty.valueOf(value(lines[2], "difficulty"));
         String name = value(lines[3], "name");
+
         List<String> actions = new ArrayList<>();
         for (int i = 4; i < lines.length; i++) {
             if (!lines[i].isBlank()) {
-                actions.add(lines[i].trim());
+                String action = lines[i].trim();
+                CommandCodec.decode(action);
+                actions.add(action);
             }
         }
         return new RunRecord(seed, difficulty, name, actions);
