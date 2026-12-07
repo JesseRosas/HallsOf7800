@@ -1,9 +1,10 @@
-
 package edu.towson.cosc442.halls7800.quest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import edu.towson.cosc442.halls7800.entity.MonsterType;
+import edu.towson.cosc442.halls7800.item.Inventory;
+import edu.towson.cosc442.halls7800.item.QuestItem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -81,5 +82,42 @@ class QuestLogTest {
         questLog.markTigerBlessingUsed();
 
         assertTrue(questLog.tigerBlessingUsed());
+    }
+
+    @Test
+    void oneStackOfThreeRequirementsPagesCountsAsThree() {
+        Inventory inventory = new Inventory();
+        inventory.add(new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 3));
+
+        assertEquals(3, QuestLog.countQuestItems(
+                inventory, QuestItem.Kind.REQUIREMENTS_PAGE));
+    }
+
+    @Test
+    void multipleStacksOfRequirementsPagesCountTheirTotalQuantity() {
+        Inventory inventory = new Inventory();
+        inventory.add(new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 2));
+        inventory.add(new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 3));
+
+        assertEquals(5, QuestLog.countQuestItems(
+                inventory, QuestItem.Kind.REQUIREMENTS_PAGE));
+    }
+
+    @Test
+    void otherQuestItemKindsAreNotCountedAsRequirementsPages() {
+        Inventory inventory = new Inventory();
+        inventory.add(new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 2));
+        inventory.add(new QuestItem(QuestItem.Kind.DIPLOMA, 1));
+
+        assertEquals(2, QuestLog.countQuestItems(
+                inventory, QuestItem.Kind.REQUIREMENTS_PAGE));
+    }
+
+    @Test
+    void emptyInventoryHasNoRequirementsPages() {
+        Inventory inventory = new Inventory();
+
+        assertEquals(0, QuestLog.countQuestItems(
+                inventory, QuestItem.Kind.REQUIREMENTS_PAGE));
     }
 }

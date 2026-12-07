@@ -1,3 +1,4 @@
+
 package edu.towson.cosc442.halls7800.quest;
 
 import edu.towson.cosc442.halls7800.engine.GameRules;
@@ -78,12 +79,13 @@ public class QuestLog {
     /**
      * @param pack the player's pack
      * @param kind a quest item kind
-     * @return how many of that item the pack holds
+     * @return total quantity of that quest item held in the pack
      */
     public static int countQuestItems(Inventory pack, QuestItem.Kind kind) {
-        return (int) pack.ofType(QuestItem.class).stream()
+        return pack.ofType(QuestItem.class).stream()
                 .filter(q -> q.kind() == kind)
-                .count();
+                .mapToInt(QuestItem::quantity)
+                .sum();
     }
 
     /**
