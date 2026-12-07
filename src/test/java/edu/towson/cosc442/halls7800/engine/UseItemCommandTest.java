@@ -2,6 +2,7 @@ package edu.towson.cosc442.halls7800.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.item.Wand;
+import edu.towson.cosc442.halls7800.item.Weapon;
 import edu.towson.cosc442.halls7800.world.Position;
 
 class UseItemCommandTest {
@@ -74,6 +76,26 @@ class UseItemCommandTest {
         assertEquals("You can't read while blind.", result.message());
         assertTrue(game.player().inventory().contains(scroll));
         assertEquals(1, scroll.quantity());
+        assertEquals(initialTurn, game.turn());
+    }
+
+    @Test
+    void cursedWeaponCannotBeReplaced() {
+        Weapon cursedWeapon = new Weapon(Weapon.Kind.DAGGER, -1, false);
+        Weapon replacement = new Weapon(Weapon.Kind.SHORT_SWORD, 0, true);
+        assertTrue(game.player().inventory().add(cursedWeapon));
+        assertTrue(game.player().inventory().add(replacement));
+        int cursedSlot = game.player().inventory().indexOf(cursedWeapon);
+        int replacementSlot = game.player().inventory().indexOf(replacement);
+        assertTrue(game.submit(new UseItemCommand(cursedSlot)).performed());
+        assertSame(cursedWeapon, game.player().weapon());
+        int initialTurn = game.turn();
+
+        CommandResult result = game.submit(new UseItemCommand(replacementSlot));
+
+        assertFalse(result.performed());
+        assertEquals(0, result.timeCost());
+        assertSame(cursedWeapon, game.player().weapon());
         assertEquals(initialTurn, game.turn());
     }
 
