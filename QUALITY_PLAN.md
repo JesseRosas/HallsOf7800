@@ -262,3 +262,48 @@ After adding the new tests and quality improvements, the final JaCoCo report sho
 Instruction coverage improved by approximately 0.46 percentage points, and branch coverage improved by approximately 1.40 percentage points. The overall targets of 50% instruction coverage and 35% branch coverage were not achieved. However, the quest package showed meaningful improvement from the additional tests.
 
 The results demonstrate progress, while identifying areas that still need additional testing.
+
+## Task 6 – Defect Resolution
+
+Three prioritized beta-user defects were investigated and resolved. Each fix was tracked through a GitHub Issue and verified with regression tests.
+
+### Resolved Defects
+
+**1. Conover Purchase Lost Gold — GitHub Issue #6**
+
+- **Problem:** Purchasing an item with a full inventory deducted the player's gold even though the item could not be added.
+- **Fix:** Updated `Shop.buy()` to check inventory capacity before deducting gold or removing shop stock.
+- **Regression test:** Added `buyingWithFullInventoryDoesNotDeductGold` to `ShopTest.java`.
+- **Result:** Failed purchases no longer deduct gold or remove shop stock.
+
+**2. Archivist Miscounted Stacked Pages — GitHub Issue #7**
+
+- **Problem:** The Archivist counted stacks of quest pages as one item instead of counting their individual quantities.
+- **Fix:** Updated `QuestLog.countQuestItems()` to sum the quantities of matching quest items.
+- **Regression tests:** Added tests covering stacked pages, multiple stacks, unrelated quest item types, and empty inventories in `QuestLogTest.java`.
+- **Result:** Quest requirements now correctly count individual pages.
+
+**3. Trapdoor Bypassed Guardian — GitHub Issue #8**
+
+- **Problem:** Players could use a trapdoor to advance to the next floor while a boss guardian was still alive.
+- **Fix:** Updated the trapdoor behavior in `Traps.java` to check `GameSession.livingBoss()` before allowing floor progression.
+- **Regression tests:** Added tests in `TrapsTest.java` verifying that a living guardian blocks progression and that progression is allowed when no living guardian remains.
+- **Result:** Players can no longer bypass a living boss guardian using a trapdoor.
+
+### Verification Results
+
+The complete test suite was executed using:
+
+`.\mvnw.cmd clean test`
+
+- 58 tests executed.
+- 0 failures.
+- 0 errors.
+- 1,000 jqwik property checks passed.
+- Maven reported `BUILD SUCCESS`.
+
+All three defects were committed and their corresponding GitHub Issues were closed.
+
+### Quality Impact
+
+These fixes improve gameplay reliability, protect player resources, ensure quest requirements are counted correctly, and preserve intended dungeon progression. Regression tests provide protection against these defects returning in future changes.
