@@ -3,16 +3,17 @@ package edu.towson.cosc442.halls7800.engine;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.item.Potion;
+import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.item.Wand;
 import edu.towson.cosc442.halls7800.world.Position;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 class UseItemCommandTest {
 
@@ -55,6 +56,25 @@ class UseItemCommandTest {
         assertEquals(injuredHp + Math.max(10, game.player().maxHp() / 2), game.player().hp());
         assertFalse(game.player().effects().has(EffectType.POISONED));
         assertEquals(initialQuantity - 1, potions.quantity());
+    }
+
+    @Test
+    void blindedPlayerCannotReadOrConsumeScroll() {
+        Scroll scroll = new Scroll(Scroll.Kind.DOCUMENTATION, 1);
+        assertTrue(game.player().inventory().add(scroll));
+        int slot = game.player().inventory().indexOf(scroll);
+        game.player().applyEffect(EffectType.BLINDED, 5, 0);
+        assertTrue(game.player().effects().has(EffectType.BLINDED));
+        int initialTurn = game.turn();
+
+        CommandResult result = game.submit(new UseItemCommand(slot));
+
+        assertFalse(result.performed());
+        assertEquals(0, result.timeCost());
+        assertEquals("You can't read while blind.", result.message());
+        assertTrue(game.player().inventory().contains(scroll));
+        assertEquals(1, scroll.quantity());
+        assertEquals(initialTurn, game.turn());
     }
 
     @Test
