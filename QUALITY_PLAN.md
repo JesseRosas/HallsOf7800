@@ -358,3 +358,29 @@ Implemented a hidden movement-sequence Easter egg in `GameSession.java`.
 - Maven reported `BUILD SUCCESS`.
 
 **Quality Impact:** The Easter egg adds hidden gameplay content and a one-time reward. Automated regression testing verifies that the sequence works correctly and prevents duplicate rewards.
+
+
+### Second Easter Egg – Secret Treasure Sequence
+
+Implemented a second hidden movement-sequence Easter egg in `GameSession.java`.
+
+- **Secret sequence:** A, A, D, D, W, S.
+- **Reward:** Grants the player 25 gold when completed.
+- **Activation:** Only successful player movement counts toward the sequence.
+- **One-time reward:** The reward can only be claimed once per run.
+- **Secret message:** Displays a message when the sequence is completed.
+- **Testing:** Added a regression test in `GameSessionTest.java` verifying that the sequence awards 25 gold and cannot award the reward again.
+
+**Verification Results:**
+- 72 tests passed.
+- 0 failures.
+- 0 errors.
+- 1,000 jqwik property checks passed.
+- Maven reported `BUILD SUCCESS`.
+**Quality Impact:**
+
+- Improves player engagement by adding another hidden reward for exploration.
+- Encourages players to experiment with movement and discover secret mechanics.
+- Keeps the feature consistent with existing gameplay by using successful movement commands.
+- Prevents repeated rewards through one-time activation.
+- Adds regression coverage to help ensure the Easter egg continues working as intended.
