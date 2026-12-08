@@ -12,9 +12,106 @@ import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
 import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Terrain;
 import org.junit.jupiter.api.Test;
 
 class ThrowCommandTest {
+
+    @Test
+    void resistedPotionEffectsDoNotIdentifyPotionAndStillAlertTarget() {
+        Potion.Kind[] potions = {Potion.Kind.POISON, Potion.Kind.LIQUID_FIRE, Potion.Kind.LIQUID_FIRE};
+        MonsterType[] monsters = {MonsterType.MEMORY_LEAK_OOZE, MonsterType.FIREWALL_ELEMENTAL,
+                MonsterType.GIANT_RAT};
+        for (int i = 0; i < potions.length; i++) {
+            GameSession game = new GameSession(7L,
+                    new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+            Position targetPosition = new Position(4, 1);
+            Monster target = new Monster(monsters[i], targetPosition, true);
+            if (i == 2) {
+                target.applyEffect(EffectType.WET, 5, 0);
+            }
+            game.addMonster(target);
+            Potion potion = new Potion(potions[i], 1);
+            assertTrue(game.player().inventory().add(potion));
+            int slot = game.player().inventory().indexOf(potion);
+            EffectType effect = potions[i] == Potion.Kind.POISON ? EffectType.POISONED : EffectType.BURNING;
+
+            CommandResult result = new ThrowCommand(slot).execute(game);
+
+            assertTrue(result.performed());
+            assertFalse(target.effects().has(effect));
+            assertFalse(game.identification().isKnown(potions[i]));
+            assertFalse(target.isAsleep());
+            assertEquals(game.player().position(), target.lastKnownPlayerPosition());
+            assertFalse(game.player().inventory().contains(potion));
+            assertTrue(game.itemsAt(targetPosition).isEmpty());
+        }
+    }
+
+    @Test
+    void beneficialPotionsAreWastedWithoutIdentifyingOrAffectingTarget() {
+        for (Potion.Kind kind : Potion.Kind.values()) {
+            if (!kind.isBeneficial()) {
+                continue;
+            }
+            GameSession game = new GameSession(7L,
+                    new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+            Position targetPosition = new Position(4, 1);
+            Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, true);
+            game.addMonster(target);
+            Potion potion;
+            if (kind == Potion.Kind.HEALING) {
+                potion = game.player().inventory().ofType(Potion.class).stream()
+                        .filter(existing -> existing.kind() == kind).findFirst().orElseThrow();
+            } else {
+                potion = new Potion(kind, 1);
+                assertTrue(game.player().inventory().add(potion));
+            }
+            int quantity = potion.quantity();
+            int slot = game.player().inventory().indexOf(potion);
+            boolean alreadyKnown = game.identification().isKnown(kind);
+            int hp = target.hp();
+            int turn = game.turn();
+
+            CommandResult result = game.submit(new ThrowCommand(slot));
+
+            assertTrue(result.performed());
+            assertEquals(turn + 1, game.turn());
+            int remaining = game.player().inventory().ofType(Potion.class).stream()
+                    .filter(existing -> existing.kind() == kind).mapToInt(Potion::quantity).sum();
+            assertEquals(quantity - 1, remaining);
+            assertEquals(hp, target.hp());
+            assertTrue(target.effects().active().isEmpty());
+            assertFalse(target.isAsleep());
+            assertEquals(game.player().position(), target.lastKnownPlayerPosition());
+            assertEquals(alreadyKnown, game.identification().isKnown(kind));
+            assertTrue(game.itemsAt(targetPosition).isEmpty());
+            assertTrue(game.messages().all().stream().anyMatch(entry -> entry.text().contains("wasted")));
+        }
+    }
+
+    @Test
+    void liquidFireBurnsTargetAndIgnitesGrassAtImpact() {
+        GameSession game = new GameSession(7L,
+                new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+        Position targetPosition = new Position(4, 1);
+        game.floor().setTerrain(targetPosition, Terrain.TALL_GRASS);
+        Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, false);
+        game.addMonster(target);
+        Potion potion = new Potion(Potion.Kind.LIQUID_FIRE, 1);
+        assertTrue(game.player().inventory().add(potion));
+        int slot = game.player().inventory().indexOf(potion);
+
+        CommandResult result = new ThrowCommand(slot).execute(game);
+
+        assertTrue(result.performed());
+        assertEquals(4, target.effects().remaining(EffectType.BURNING));
+        assertEquals(2, target.effects().magnitude(EffectType.BURNING));
+        assertEquals(Hazards.FIRE_DURATION, game.contents().fireAt(targetPosition));
+        assertTrue(game.identification().isKnown(Potion.Kind.LIQUID_FIRE));
+        assertFalse(game.player().inventory().contains(potion));
+        assertTrue(game.itemsAt(targetPosition).isEmpty());
+    }
 
     @Test
     void confusionAndBlindnessPotionsApplyAndIdentifyTheirEffects() {
