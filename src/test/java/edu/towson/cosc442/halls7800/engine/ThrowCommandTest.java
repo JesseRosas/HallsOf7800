@@ -18,6 +18,48 @@ import org.junit.jupiter.api.Test;
 class ThrowCommandTest {
 
     @Test
+    void beneficialPotionsAreWastedWithoutIdentifyingOrAffectingTarget() {
+        for (Potion.Kind kind : Potion.Kind.values()) {
+            if (!kind.isBeneficial()) {
+                continue;
+            }
+            GameSession game = new GameSession(7L,
+                    new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+            Position targetPosition = new Position(4, 1);
+            Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, true);
+            game.addMonster(target);
+            Potion potion;
+            if (kind == Potion.Kind.HEALING) {
+                potion = game.player().inventory().ofType(Potion.class).stream()
+                        .filter(existing -> existing.kind() == kind).findFirst().orElseThrow();
+            } else {
+                potion = new Potion(kind, 1);
+                assertTrue(game.player().inventory().add(potion));
+            }
+            int quantity = potion.quantity();
+            int slot = game.player().inventory().indexOf(potion);
+            boolean alreadyKnown = game.identification().isKnown(kind);
+            int hp = target.hp();
+            int turn = game.turn();
+
+            CommandResult result = game.submit(new ThrowCommand(slot));
+
+            assertTrue(result.performed());
+            assertEquals(turn + 1, game.turn());
+            int remaining = game.player().inventory().ofType(Potion.class).stream()
+                    .filter(existing -> existing.kind() == kind).mapToInt(Potion::quantity).sum();
+            assertEquals(quantity - 1, remaining);
+            assertEquals(hp, target.hp());
+            assertTrue(target.effects().active().isEmpty());
+            assertFalse(target.isAsleep());
+            assertEquals(game.player().position(), target.lastKnownPlayerPosition());
+            assertEquals(alreadyKnown, game.identification().isKnown(kind));
+            assertTrue(game.itemsAt(targetPosition).isEmpty());
+            assertTrue(game.messages().all().stream().anyMatch(entry -> entry.text().contains("wasted")));
+        }
+    }
+
+    @Test
     void liquidFireBurnsTargetAndIgnitesGrassAtImpact() {
         GameSession game = new GameSession(7L,
                 new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");

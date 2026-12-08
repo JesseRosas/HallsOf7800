@@ -13,8 +13,8 @@ import edu.towson.cosc442.halls7800.world.Position;
 import java.util.List;
 
 /**
- * Throws one missile from a pack slot at the nearest visible monster within range. The missile
- * lands under the target (or where its flight stopped) and can be picked up again.
+ * Throws one missile or potion from a pack slot at the nearest visible monster within range.
+ * Missiles can be picked up after landing, while potions shatter.
  *
  * @param slot the pack slot index (0 = 'a')
  */
@@ -32,10 +32,7 @@ public record ThrowCommand(int slot) implements Command {
         if (item == null) {
             return CommandResult.rejected("You don't have that item.");
         }
-        if (!(item instanceof ThrownWeapon)
-                && !(item instanceof Potion potion && (potion.kind() == Potion.Kind.POISON
-                    || potion.kind() == Potion.Kind.CONFUSION || potion.kind() == Potion.Kind.BLINDNESS
-                    || potion.kind() == Potion.Kind.LIQUID_FIRE))) {
+        if (!(item instanceof ThrownWeapon) && !(item instanceof Potion)) {
             return CommandResult.rejected("That isn't made for throwing.");
         }
         Monster target = nearestTarget(session);
@@ -53,6 +50,10 @@ public record ThrowCommand(int slot) implements Command {
             if (landing.equals(target.position())) {
                 target.alert();
                 target.setLastKnownPlayerPosition(player.position());
+                if (potion.kind().isBeneficial()) {
+                    session.message("The potion shatters and is wasted.");
+                    return CommandResult.acted(player.actionCost());
+                }
                 EffectType effect = switch (potion.kind()) {
                     case POISON -> EffectType.POISONED;
                     case CONFUSION -> EffectType.CONFUSED;
