@@ -384,3 +384,47 @@ Implemented a second hidden movement-sequence Easter egg in `GameSession.java`.
 - Keeps the feature consistent with existing gameplay by using successful movement commands.
 - Prevents repeated rewards through one-time activation.
 - Adds regression coverage to help ensure the Easter egg continues working as intended.
+
+### Task 8 – Final Software Quality Reassessment
+
+#### Final Test Results
+
+Ran `.\mvnw.cmd clean test` after completing the planned improvements.
+
+- 75 tests passed.
+- 0 failures.
+- 0 errors.
+- 0 skipped.
+- 1,000 jqwik property checks passed.
+- Maven reported `BUILD SUCCESS`.
+
+#### Final Code Coverage
+
+Generated the final JaCoCo report using the project's existing JaCoCo configuration.
+
+| Metric | Initial Baseline | Final Result |
+|---|---:|---:|
+| Instruction Coverage | 32.54% | 46% |
+| Branch Coverage | 20.60% | 42% |
+| Method Coverage | 36.64% | 59% |
+
+All three coverage measurements improved compared with the inherited version. Branch coverage increased by 21.40 percentage points, showing stronger testing of conditional behavior.
+
+#### Remaining Quality Weaknesses
+
+Despite the improvements, some areas remain under-tested:
+
+- UI, UI Audio, and App packages have 0% instruction coverage.
+- Persistence has 29% instruction coverage and 15% branch coverage.
+- Engine has 52% instruction coverage and 39% branch coverage.
+- Progression has 68% instruction coverage but only 32% branch coverage.
+
+These areas deserve additional tests, particularly persistence and engine behavior because defects there can affect saved games and core gameplay.
+
+#### Final Assessment
+
+The project is in better testing condition than the inherited version. The test suite expanded from 14 initial test methods to 75 passing test executions, including property-based testing with jqwik. Code coverage improved across instructions, branches, and methods. Several reported and discovered defects were corrected, and regression tests were added to prevent their return.
+
+Static analysis also improved: SpotBugs findings decreased from 48 to 45 after targeted fixes. However, remaining warnings and low-coverage packages show that further quality improvements are still needed.
+
+Overall, the project demonstrates measurable improvement in software quality, stronger regression protection, and better validation of important gameplay and persistence behavior.
