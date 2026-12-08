@@ -2,16 +2,42 @@ package edu.towson.cosc442.halls7800.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.entity.Monster;
+import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
+import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.world.Position;
 import org.junit.jupiter.api.Test;
 
 class ThrowCommandTest {
+
+    @Test
+    void poisonPotionShattersAndPoisonsTarget() {
+        GameSession game = new GameSession(7L,
+                new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+        Position targetPosition = new Position(4, 1);
+        Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, false);
+        game.addMonster(target);
+        Potion potions = new Potion(Potion.Kind.POISON, 2);
+        assertTrue(game.player().inventory().add(potions));
+        int slot = game.player().inventory().indexOf(potions);
+        int initialTurn = game.turn();
+        assertFalse(game.identification().isKnown(Potion.Kind.POISON));
+
+        CommandResult result = game.submit(new ThrowCommand(slot));
+
+        assertTrue(result.performed());
+        assertEquals(initialTurn + 1, game.turn());
+        assertEquals(1, potions.quantity());
+        assertTrue(target.effects().has(EffectType.POISONED));
+        assertTrue(game.identification().isKnown(Potion.Kind.POISON));
+        assertTrue(game.itemsAt(targetPosition).isEmpty());
+    }
 
     @Test
     void thrownDartRemovesOneFromStackAndLandsAtTarget() {

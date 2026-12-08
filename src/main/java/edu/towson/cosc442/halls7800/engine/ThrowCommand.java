@@ -1,9 +1,12 @@
 package edu.towson.cosc442.halls7800.engine;
 
 import edu.towson.cosc442.halls7800.combat.Combat;
+import edu.towson.cosc442.halls7800.effect.EffectManager;
+import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
 import edu.towson.cosc442.halls7800.world.LineOfSight;
 import edu.towson.cosc442.halls7800.world.Position;
@@ -29,20 +32,38 @@ public record ThrowCommand(int slot) implements Command {
         if (item == null) {
             return CommandResult.rejected("You don't have that item.");
         }
-        if (!(item instanceof ThrownWeapon missiles)) {
+        if (!(item instanceof ThrownWeapon)
+                && !(item instanceof Potion potion && potion.kind() == Potion.Kind.POISON)) {
             return CommandResult.rejected("That isn't made for throwing.");
         }
         Monster target = nearestTarget(session);
         if (target == null) {
             return CommandResult.rejected("There is nothing in range to throw at.");
         }
-        ThrownWeapon one = (ThrownWeapon) player.inventory().removeOne(missiles);
         List<Position> flight = LineOfSight.trajectory(session.floor(), player.position(), target.position(),
                 ThrownWeapon.RANGE);
         Position landing = flight.isEmpty() ? player.position() : flight.get(flight.size() - 1);
+        Item one = player.inventory().removeOne(item);
+        if (one instanceof Potion potion) {
+            if (landing.equals(target.position())) {
+                target.alert();
+                target.setLastKnownPlayerPosition(player.position());
+                EffectManager.Outcome outcome = target.applyEffect(EffectType.POISONED, 6, 2);
+                if (outcome == EffectManager.Outcome.APPLIED || outcome == EffectManager.Outcome.STACKED) {
+                    session.identification().learn(potion.kind());
+                    session.message("The potion shatters and poisons " + target.object() + ".");
+                } else {
+                    session.message("The potion shatters, but " + target.object() + " is unaffected.");
+                }
+            } else {
+                session.message("The potion falls short and shatters.");
+            }
+            return CommandResult.acted(player.actionCost());
+        }
+        ThrownWeapon missile = (ThrownWeapon) one;
         if (landing.equals(target.position())) {
-            Combat.attackWith(session, player, target, one.profile(player.accuracy()), true);
-            session.placeItem(target.position(), one);
+            Combat.attackWith(session, player, target, missile.profile(player.accuracy()), true);
+            session.placeItem(target.position(), missile);
         } else {
             session.placeItem(landing, one);
             session.message("The " + one.name(session.identification()) + " falls short.");
