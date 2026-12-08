@@ -17,6 +17,29 @@ import org.junit.jupiter.api.Test;
 class ThrowCommandTest {
 
     @Test
+    void confusionAndBlindnessPotionsApplyAndIdentifyTheirEffects() {
+        for (Potion.Kind kind : new Potion.Kind[] {Potion.Kind.CONFUSION, Potion.Kind.BLINDNESS}) {
+            GameSession game = new GameSession(7L,
+                    new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+            Position targetPosition = new Position(4, 1);
+            Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, false);
+            game.addMonster(target);
+            Potion potion = new Potion(kind, 1);
+            assertTrue(game.player().inventory().add(potion));
+            int slot = game.player().inventory().indexOf(potion);
+            EffectType effect = kind == Potion.Kind.CONFUSION ? EffectType.CONFUSED : EffectType.BLINDED;
+
+            CommandResult result = game.submit(new ThrowCommand(slot));
+
+            assertTrue(result.performed());
+            assertTrue(target.effects().has(effect));
+            assertTrue(game.identification().isKnown(kind));
+            assertFalse(game.player().inventory().contains(potion));
+            assertTrue(game.itemsAt(targetPosition).isEmpty());
+        }
+    }
+
+    @Test
     void poisonPotionShattersAndPoisonsTarget() {
         GameSession game = new GameSession(7L,
                 new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
