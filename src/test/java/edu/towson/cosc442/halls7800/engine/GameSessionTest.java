@@ -1,3 +1,4 @@
+
 package edu.towson.cosc442.halls7800.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -44,5 +45,42 @@ class GameSessionTest {
 
         assertEquals(Terrain.DOOR_OPEN, game.floor().terrainAt(new Position(3, 1)));
         assertEquals(new Position(2, 1), game.player().position());
+    }
+
+    @Test
+    void secretMovementSequenceAwardsFiftyGoldOnlyOnce() {
+        FixedFloorSource source = new FixedFloorSource()
+                .add("Secret Room",
+                        "#########",
+                        "#.......#",
+                        "#.......#",
+                        "#.......#",
+                        "#...@...#",
+                        "#.......#",
+                        "#.......#",
+                        "#.......#",
+                        "#########");
+
+        game = new GameSession(1L, source, "Tester");
+        int startingGold = game.player().gold();
+
+        enterSecretSequence();
+
+        assertEquals(startingGold + 50, game.player().gold());
+
+        enterSecretSequence();
+
+        assertEquals(startingGold + 50, game.player().gold());
+    }
+
+    private void enterSecretSequence() {
+        game.submit(new MoveCommand(Direction.NORTH));
+        game.submit(new MoveCommand(Direction.NORTH));
+        game.submit(new MoveCommand(Direction.SOUTH));
+        game.submit(new MoveCommand(Direction.SOUTH));
+        game.submit(new MoveCommand(Direction.WEST));
+        game.submit(new MoveCommand(Direction.EAST));
+        game.submit(new MoveCommand(Direction.WEST));
+        game.submit(new MoveCommand(Direction.EAST));
     }
 }

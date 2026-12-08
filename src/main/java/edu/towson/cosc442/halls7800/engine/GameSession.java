@@ -26,6 +26,7 @@ import edu.towson.cosc442.halls7800.util.RandomStream;
 import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.util.SeedDeriver;
 import edu.towson.cosc442.halls7800.world.FieldOfView;
+import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.FloorView;
 import edu.towson.cosc442.halls7800.world.Position;
@@ -80,6 +81,20 @@ public class GameSession {
     private int turn;
     private int deepestReached;
     private int sightRadius = GameRules.DEFAULT_SIGHT_RADIUS;
+
+    // Secret WASD-style sequence: W, W, S, S, A, D, A, D.
+    private static final List<Direction> EASTER_EGG_SEQUENCE = List.of(
+            Direction.NORTH,
+            Direction.NORTH,
+            Direction.SOUTH,
+            Direction.SOUTH,
+            Direction.WEST,
+            Direction.EAST,
+            Direction.WEST,
+            Direction.EAST
+    );
+    private int easterEggProgress;
+    private boolean easterEggFound;
 
     /**
      * Starts a new run in the Atrium.
@@ -136,6 +151,7 @@ public class GameSession {
         }
 
         recording.add(command.encode());
+        Position positionBeforeCommand = player.position();
 
         CommandResult result;
         if (player.effects().has(EffectType.STUNNED)) {
@@ -147,11 +163,34 @@ public class GameSession {
         if (result.message() != null) {
             message(result.message());
         }
+        if (command instanceof MoveCommand move
+                && result.performed()
+                && !player.position().equals(positionBeforeCommand)) {
+            checkEasterEgg(move.direction());
+        }
         if (result.performed() && phase == GamePhase.PLAYING) {
             endPlayerTurn(result.timeCost());
         }
 
         return result;
+    }
+
+    /** Checks whether the player's successful movement completes the secret direction sequence. */
+    private void checkEasterEgg(Direction direction) {
+        if (easterEggFound) {
+            return;
+        }
+
+        if (direction == EASTER_EGG_SEQUENCE.get(easterEggProgress)) {
+            easterEggProgress++;
+            if (easterEggProgress == EASTER_EGG_SEQUENCE.size()) {
+                easterEggFound = true;
+                player.addGold(50);
+                message("A secret passage whispers: The old-school gamer has been recognized! You receive 50 gold!");
+            }
+        } else {
+            easterEggProgress = direction == EASTER_EGG_SEQUENCE.get(0) ? 1 : 0;
+        }
     }
 
     /**
