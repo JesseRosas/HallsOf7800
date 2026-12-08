@@ -96,6 +96,18 @@ public class GameSession {
     private int easterEggProgress;
     private boolean easterEggFound;
 
+    // Second secret sequence: A, A, D, D, W, S.
+    private static final List<Direction> TREASURE_EGG_SEQUENCE = List.of(
+            Direction.WEST,
+            Direction.WEST,
+            Direction.EAST,
+            Direction.EAST,
+            Direction.NORTH,
+            Direction.SOUTH
+    );
+    private int treasureEggProgress;
+    private boolean treasureEggFound;
+
     /**
      * Starts a new run in the Atrium.
      *
@@ -175,21 +187,32 @@ public class GameSession {
         return result;
     }
 
-    /** Checks whether the player's successful movement completes the secret direction sequence. */
+    /** Checks whether either secret direction sequence has been completed. */
     private void checkEasterEgg(Direction direction) {
-        if (easterEggFound) {
-            return;
+        if (!easterEggFound) {
+            if (direction == EASTER_EGG_SEQUENCE.get(easterEggProgress)) {
+                easterEggProgress++;
+                if (easterEggProgress == EASTER_EGG_SEQUENCE.size()) {
+                    easterEggFound = true;
+                    player.addGold(50);
+                    message("A secret passage whispers: The old-school gamer has been recognized! You receive 50 gold!");
+                }
+            } else {
+                easterEggProgress = direction == EASTER_EGG_SEQUENCE.get(0) ? 1 : 0;
+            }
         }
 
-        if (direction == EASTER_EGG_SEQUENCE.get(easterEggProgress)) {
-            easterEggProgress++;
-            if (easterEggProgress == EASTER_EGG_SEQUENCE.size()) {
-                easterEggFound = true;
-                player.addGold(50);
-                message("A secret passage whispers: The old-school gamer has been recognized! You receive 50 gold!");
+        if (!treasureEggFound) {
+            if (direction == TREASURE_EGG_SEQUENCE.get(treasureEggProgress)) {
+                treasureEggProgress++;
+                if (treasureEggProgress == TREASURE_EGG_SEQUENCE.size()) {
+                    treasureEggFound = true;
+                    player.addGold(25);
+                    message("A hidden treasure has been discovered! You receive 25 gold!");
+                }
+            } else {
+                treasureEggProgress = direction == TREASURE_EGG_SEQUENCE.get(0) ? 1 : 0;
             }
-        } else {
-            easterEggProgress = direction == EASTER_EGG_SEQUENCE.get(0) ? 1 : 0;
         }
     }
 

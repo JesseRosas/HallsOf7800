@@ -73,6 +73,32 @@ class GameSessionTest {
         assertEquals(startingGold + 50, game.player().gold());
     }
 
+    @Test
+    void secondSecretMovementSequenceAwardsTwentyFiveGoldOnlyOnce() {
+        FixedFloorSource source = new FixedFloorSource()
+                .add("Secret Room",
+                        "#########",
+                        "#.......#",
+                        "#.......#",
+                        "#.......#",
+                        "#...@...#",
+                        "#.......#",
+                        "#.......#",
+                        "#.......#",
+                        "#########");
+
+        game = new GameSession(1L, source, "Tester");
+        int startingGold = game.player().gold();
+
+        enterSecondSecretSequence();
+
+        assertEquals(startingGold + 25, game.player().gold());
+
+        enterSecondSecretSequence();
+
+        assertEquals(startingGold + 25, game.player().gold());
+    }
+
     private void enterSecretSequence() {
         game.submit(new MoveCommand(Direction.NORTH));
         game.submit(new MoveCommand(Direction.NORTH));
@@ -82,5 +108,14 @@ class GameSessionTest {
         game.submit(new MoveCommand(Direction.EAST));
         game.submit(new MoveCommand(Direction.WEST));
         game.submit(new MoveCommand(Direction.EAST));
+    }
+
+    private void enterSecondSecretSequence() {
+        game.submit(new MoveCommand(Direction.WEST));
+        game.submit(new MoveCommand(Direction.WEST));
+        game.submit(new MoveCommand(Direction.EAST));
+        game.submit(new MoveCommand(Direction.EAST));
+        game.submit(new MoveCommand(Direction.NORTH));
+        game.submit(new MoveCommand(Direction.SOUTH));
     }
 }
