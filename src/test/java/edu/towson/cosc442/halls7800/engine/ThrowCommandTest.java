@@ -18,6 +18,29 @@ import org.junit.jupiter.api.Test;
 class ThrowCommandTest {
 
     @Test
+    void potionHitsWakeAndAlertTargetsRegardlessOfEffect() {
+        Potion.Kind[] kinds = {Potion.Kind.POISON, Potion.Kind.POISON, Potion.Kind.HASTE};
+        MonsterType[] types = {MonsterType.GIANT_RAT, MonsterType.MEMORY_LEAK_OOZE, MonsterType.GIANT_RAT};
+        for (int i = 0; i < kinds.length; i++) {
+            GameSession game = new GameSession(7L,
+                    new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+            Monster target = new Monster(types[i], new Position(4, 1), true);
+            game.addMonster(target);
+            Potion potion = new Potion(kinds[i], 1);
+            assertTrue(game.player().inventory().add(potion));
+            int slot = game.player().inventory().indexOf(potion);
+            assertTrue(target.isAsleep());
+
+            CommandResult result = new ThrowCommand(slot).execute(game);
+
+            assertTrue(result.performed());
+            assertEquals(Monster.State.HUNTING, target.state());
+            assertEquals(game.player().position(), target.lastKnownPlayerPosition());
+            assertEquals(i == 0, target.effects().has(EffectType.POISONED));
+        }
+    }
+
+    @Test
     void liquidFireFallingShortIgnitesGrassAtLandingWithoutAffectingTarget() {
         GameSession game = new GameSession(7L,
                 new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
