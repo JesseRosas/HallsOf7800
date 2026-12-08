@@ -18,6 +18,39 @@ import org.junit.jupiter.api.Test;
 class ThrowCommandTest {
 
     @Test
+    void potionThrowRespectsMaximumRangeAndPreservesOutOfRangePotion() {
+        for (int distance : new int[] {ThrownWeapon.RANGE, ThrownWeapon.RANGE + 1}) {
+            GameSession game = new GameSession(7L,
+                    new FixedFloorSource().add("Room", "############", "#@.........#", "############"), "Tester");
+            Position targetPosition = new Position(1 + distance, 1);
+            Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, true);
+            game.addMonster(target);
+            Potion potions = new Potion(Potion.Kind.POISON, 2);
+            assertTrue(game.player().inventory().add(potions));
+            int slot = game.player().inventory().indexOf(potions);
+            int initialTurn = game.turn();
+            assertTrue(game.currentFloor().isVisible(targetPosition));
+
+            CommandResult result = game.submit(new ThrowCommand(slot));
+
+            if (distance == ThrownWeapon.RANGE) {
+                assertTrue(result.performed());
+                assertEquals(initialTurn + 1, game.turn());
+                assertEquals(1, potions.quantity());
+                assertTrue(target.effects().has(EffectType.POISONED));
+            } else {
+                assertFalse(result.performed());
+                assertEquals("There is nothing in range to throw at.", result.message());
+                assertEquals(initialTurn, game.turn());
+                assertEquals(2, potions.quantity());
+                assertFalse(target.effects().has(EffectType.POISONED));
+                assertTrue(target.isAsleep());
+                assertFalse(game.identification().isKnown(Potion.Kind.POISON));
+            }
+        }
+    }
+
+    @Test
     void repeatedPoisonPotionsIntensifyEffect() {
         GameSession game = new GameSession(7L,
                 new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
