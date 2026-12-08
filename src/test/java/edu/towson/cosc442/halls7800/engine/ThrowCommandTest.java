@@ -18,6 +18,34 @@ import org.junit.jupiter.api.Test;
 class ThrowCommandTest {
 
     @Test
+    void liquidFireFallingShortIgnitesGrassAtLandingWithoutAffectingTarget() {
+        GameSession game = new GameSession(7L,
+                new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+        Position landing = game.player().position();
+        Position targetPosition = new Position(4, 1);
+        game.floor().setTerrain(landing, Terrain.TALL_GRASS);
+        game.floor().setTerrain(new Position(2, 1), Terrain.CHASM);
+        game.refreshVisibility();
+        Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, true);
+        game.addMonster(target);
+        Potion potion = new Potion(Potion.Kind.LIQUID_FIRE, 1);
+        assertTrue(game.player().inventory().add(potion));
+        int slot = game.player().inventory().indexOf(potion);
+        assertTrue(game.currentFloor().isVisible(targetPosition));
+
+        CommandResult result = new ThrowCommand(slot).execute(game);
+
+        assertTrue(result.performed());
+        assertEquals(Hazards.FIRE_DURATION, game.contents().fireAt(landing));
+        assertFalse(target.effects().has(EffectType.BURNING));
+        assertTrue(target.isAsleep());
+        assertFalse(game.identification().isKnown(Potion.Kind.LIQUID_FIRE));
+        assertFalse(game.player().inventory().contains(potion));
+        assertTrue(game.itemsAt(landing).isEmpty());
+        assertTrue(game.messages().lastText().contains("falls short"));
+    }
+
+    @Test
     void potionThrowRespectsMaximumRangeAndPreservesOutOfRangePotion() {
         for (int distance : new int[] {ThrownWeapon.RANGE, ThrownWeapon.RANGE + 1}) {
             GameSession game = new GameSession(7L,
