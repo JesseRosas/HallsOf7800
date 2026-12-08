@@ -12,9 +12,33 @@ import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
 import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Terrain;
 import org.junit.jupiter.api.Test;
 
 class ThrowCommandTest {
+
+    @Test
+    void liquidFireBurnsTargetAndIgnitesGrassAtImpact() {
+        GameSession game = new GameSession(7L,
+                new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+        Position targetPosition = new Position(4, 1);
+        game.floor().setTerrain(targetPosition, Terrain.TALL_GRASS);
+        Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, false);
+        game.addMonster(target);
+        Potion potion = new Potion(Potion.Kind.LIQUID_FIRE, 1);
+        assertTrue(game.player().inventory().add(potion));
+        int slot = game.player().inventory().indexOf(potion);
+
+        CommandResult result = new ThrowCommand(slot).execute(game);
+
+        assertTrue(result.performed());
+        assertEquals(4, target.effects().remaining(EffectType.BURNING));
+        assertEquals(2, target.effects().magnitude(EffectType.BURNING));
+        assertEquals(Hazards.FIRE_DURATION, game.contents().fireAt(targetPosition));
+        assertTrue(game.identification().isKnown(Potion.Kind.LIQUID_FIRE));
+        assertFalse(game.player().inventory().contains(potion));
+        assertTrue(game.itemsAt(targetPosition).isEmpty());
+    }
 
     @Test
     void confusionAndBlindnessPotionsApplyAndIdentifyTheirEffects() {
