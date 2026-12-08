@@ -8,13 +8,13 @@ Task 3 establishes the priorities for subsequent software quality improvements u
 
 | Reported bug | Priority | Rationale | Status |
 |---|---|---|---|
-| Continue loads incorrect game state | High | Incorrect restoration can compromise player progress and save reliability. | Planned |
-| Lost gold buying from Conover | High | Failed purchases can deduct gold without providing an item. | Planned |
-| Archivist incorrectly counts stacked pages | High | Incorrect counting prevents quest completion. | Planned |
-| Trapdoor bypasses guardian | Medium | Players can bypass intended floor progression requirements. | Planned |
+| Continue loads incorrect game state | High | Incorrect restoration can compromise player progress and save reliability. | Fixed and regression tested for the seed 61 snare scenario (#13). |
+| Lost gold buying from Conover | High | Failed purchases can deduct gold without providing an item. | Fixed and regression tested (#6). |
+| Archivist incorrectly counts stacked pages | High | Incorrect counting prevents quest completion. | Fixed and regression tested (#7). |
+| Trapdoor bypasses guardian | Medium | Players can bypass intended floor progression requirements. | Fixed and regression tested (#8). |
 | Shield does not stop poison | Medium | Fully absorbed attacks can incorrectly apply poison. | Resolved early in commit `8aff36f`; counts toward Task 6. |
 
-Verify each remaining fix through regression testing and document the evidence in its corresponding GitHub Issue.
+Regression tests and issue records document the fixes. The seed 61 replay test follows a reproducible route through the reported conditions.
 
 ## Testing Priorities
 
@@ -196,6 +196,8 @@ The new test classes cover:
 - `QuestLogTest.java` – tests quest tracking, mutant kills, vault unlocks, and quest-related flags.
 - `QuestTest.java` – tests quest states, progress boundaries, completion, and invalid transitions.
 
+Subsequent `UseItemCommandTest` cases cover potion identification, healing and poison removal, blinded scroll use, cursed weapon replacement, and wand targeting and charge consumption.
+
 ### Verification Results
 
 The full test suite was executed using:
@@ -250,9 +252,9 @@ After these changes:
 The remaining findings were not all addressed because some require broader investigation and changes that could affect existing application behavior.
 
 
-### Final JaCoCo Coverage Reassessment
+### Task 5 JaCoCo Coverage Reassessment
 
-After adding the new tests and quality improvements, the final JaCoCo report showed:
+The Task 5 JaCoCo report recorded the following earlier results:
 
 - Overall instruction coverage: 33% (baseline: 32.54%)
 - Overall branch coverage: 22% (baseline: 20.60%)
@@ -265,9 +267,20 @@ The results demonstrate progress, while identifying areas that still need additi
 
 ## Task 6 – Defect Resolution
 
-Three prioritized beta-user defects were investigated and resolved. Each fix was tracked through a GitHub Issue and verified with regression tests.
+Five prioritized beta-user defects were investigated and addressed with regression tests.
 
 ### Resolved Defects
+
+**Shield Does Not Stop Poison — GitHub Issue #5**
+
+- **Fix:** `CombatResolver` applies on-hit effects only when damage remains after shielding.
+- **Regression test:** `fullyShieldedHitDoesNotPoisonPlayer` verifies that a fully absorbed hit does not poison the player.
+
+**Continue Restores an Incorrect Game State — GitHub Issue #13**
+
+- **Fix:** `GameSession.submit()` records commands submitted while the player is stunned so replay retains those turns.
+- **Regression test:** `savedRunRestoresFloorTwoStateAfterSnare` saves and reloads a Graduate seed 61 run after a floor 2 snare and compares the turn, floor, player state, and monster states.
+- **Manual verification:** The seed 61 snare scenario was played, saved, and continued successfully. The original beta tester's exact command sequence was not available.
 
 **1. Conover Purchase Lost Gold — GitHub Issue #6**
 
@@ -302,11 +315,13 @@ The complete test suite was executed using:
 - 1,000 jqwik property checks passed.
 - Maven reported `BUILD SUCCESS`.
 
-All three defects were committed and their corresponding GitHub Issues were closed.
+Those three defects were committed and their corresponding GitHub Issues were closed. The shield and save/Continue fixes are documented above.
 
 ### Quality Impact
 
 These fixes improve gameplay reliability, protect player resources, ensure quest requirements are counted correctly, and preserve intended dungeon progression. Regression tests provide protection against these defects returning in future changes.
+
+## Task 7 – Throwable Potions and Easter Eggs
 
 ### Feature – Throwable Potions (Option A)
 
@@ -326,14 +341,14 @@ Implemented Throwable Potions to allow players to throw potions at monsters usin
 - Existing monster immunities and status-effect rules are preserved.
 - A harmful potion identifies its kind when it affects the visible target.
 - Monsters hit by thrown potions become awake and hostile.
-- Existing dart and missile throwing behavior remains unchanged.
-- Save, continue, and replay behavior remains deterministic.
+- Dart throwing is covered by a regression test.
+- A save and replay test covers a beneficial potion throw.
 
 **Testing and Verification:**
 
-Regression tests should verify potion throwing, potion effects, inventory consumption, monster reactions, and save/replay compatibility.
+`ThrowCommandTest` covers harmful and beneficial potions, inventory consumption, monster reactions, immunity and wetness, poison stacking, range boundaries, grass ignition, and a liquid-fire throw that falls short. `ReplayRunnerTest` covers saving and replaying a beneficial potion throw. The latest full suite passed 80 tests, including 1,000 jqwik property checks.
 
-Record the actual Maven test results after verifying the implementation against the acceptance criteria.
+The existing tests do not establish every acceptance criterion. Harmful-potion save and replay, exact confusion and blindness durations, other missile kinds, and all targeting combinations remain unverified. The player manually verified the earlier seed 61 snare save and Continue scenario. A manual potion-throwing playthrough and GitHub Actions result for the final change have not been recorded here.
 
 **Quality Impact:**
 
@@ -385,46 +400,46 @@ Implemented a second hidden movement-sequence Easter egg in `GameSession.java`.
 - Prevents repeated rewards through one-time activation.
 - Adds regression coverage to help ensure the Easter egg continues working as intended.
 
-### Task 8 – Final Software Quality Reassessment
+## Task 8 – Software Quality Reassessment
 
 #### Final Test Results
 
-Ran `.\mvnw.cmd clean test` after completing the planned improvements.
+Ran `./mvnw -B clean test` on December 7, 2026, after the latest local changes.
 
-- 75 tests passed.
+- 80 tests passed.
 - 0 failures.
 - 0 errors.
 - 0 skipped.
 - 1,000 jqwik property checks passed.
 - Maven reported `BUILD SUCCESS`.
 
-#### Final Code Coverage
+#### Current Code Coverage
 
-Generated the final JaCoCo report using the project's existing JaCoCo configuration.
+Generated the JaCoCo report using the project's existing configuration. The original baseline uses the labels recorded in `QUALITY_BASELINE.md`. Its statement and function measurements may use different counting conventions from JaCoCo instruction and method counters, so those comparisons are approximate.
 
-| Metric | Initial Baseline | Final Result |
+| Metric | Initial Baseline | Current Result |
 |---|---:|---:|
-| Instruction Coverage | 32.54% | 46% |
-| Branch Coverage | 20.60% | 42% |
-| Method Coverage | 36.64% | 59% |
+| Instruction coverage | 32.54% statement coverage | 16,815 / 35,773 (47.00%) |
+| Line coverage | Not recorded | 3,034 / 6,137 (49.44%) |
+| Branch coverage | 665 / 3,228 (20.60%) | 1,415 / 3,300 (42.88%) |
+| Method coverage | 36.64% function coverage | 695 / 1,171 (59.35%) |
 
-All three coverage measurements improved compared with the inherited version. Branch coverage increased by 21.40 percentage points, showing stronger testing of conditional behavior.
+Branch coverage increased by 22.28 percentage points. Current line and instruction coverage remain below 50%.
 
 #### Remaining Quality Weaknesses
 
 Despite the improvements, some areas remain under-tested:
 
-- UI, UI Audio, and App packages have 0% instruction coverage.
-- Persistence has 29% instruction coverage and 15% branch coverage.
-- Engine has 52% instruction coverage and 39% branch coverage.
-- Progression has 68% instruction coverage but only 32% branch coverage.
+- UI, persistence, engine, and progression contain code that warrants further testing.
+- Harmful-potion replay and some throwable-potion boundary cases remain unverified.
+- The initial PIT report recorded 9% mutation coverage and 40% test strength. Comparable current PIT results have not been collected for this reassessment.
 
 These areas deserve additional tests, particularly persistence and engine behavior because defects there can affect saved games and core gameplay.
 
 #### Final Assessment
 
-The project is in better testing condition than the inherited version. The test suite expanded from 14 initial test methods to 75 passing test executions, including property-based testing with jqwik. Code coverage improved across instructions, branches, and methods. Several reported and discovered defects were corrected, and regression tests were added to prevent their return.
+The test suite expanded from 14 initial test methods to 80 passing test executions, including property-based testing with jqwik. Branch coverage improved, and instruction and method coverage are higher than the approximately comparable original statement and function measurements. Reported defects were addressed with regression tests.
 
 Static analysis also improved: SpotBugs findings decreased from 48 to 45 after targeted fixes. However, remaining warnings and low-coverage packages show that further quality improvements are still needed.
 
-Overall, the project demonstrates measurable improvement in software quality, stronger regression protection, and better validation of important gameplay and persistence behavior.
+The 45-warning SpotBugs result above is a prior measurement. Current SpotBugs and PIT results have not been rerun for this documentation update.

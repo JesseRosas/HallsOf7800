@@ -43,6 +43,9 @@ The build also declares these plugins:
 A GitHub Actions workflow in `.github/workflows/quality.yml` builds the project and runs the tests on
 every push and pull request.
 
+The selected Task 7 feature allows potions to be thrown at monsters. See [HOW_TO_PLAY.md](HOW_TO_PLAY.md)
+for controls and [QUALITY_PLAN.md](QUALITY_PLAN.md) for implementation and verification status.
+
 The first run takes a minute or two while dependencies download.
 
 ## Seeds, saves and replays

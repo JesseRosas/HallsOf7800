@@ -4,6 +4,9 @@ Two feature requests from the product owner are waiting to be built. They are al
 choose **one** of them and implement it. Each request is followed by the acceptance criteria the
 finished feature must meet.
 
+Option A was selected and implemented. Current verification results and remaining limitations are
+recorded in `QUALITY_PLAN.md`.
+
 ---
 
 ## Option A: Throwable Potions

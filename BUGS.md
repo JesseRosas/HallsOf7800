@@ -1,7 +1,7 @@
 # Bug reports
 
 Reports collected from people who have played The Halls of 7800. They are copied here as they
-were submitted, lightly formatted. They have not been confirmed or investigated yet.
+were submitted, lightly formatted. The fixes and verification are summarized in `QUALITY_PLAN.md`.
 
 ---
 
