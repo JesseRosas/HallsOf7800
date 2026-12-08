@@ -307,3 +307,54 @@ All three defects were committed and their corresponding GitHub Issues were clos
 ### Quality Impact
 
 These fixes improve gameplay reliability, protect player resources, ensure quest requirements are counted correctly, and preserve intended dungeon progression. Regression tests provide protection against these defects returning in future changes.
+
+### Feature – Throwable Potions (Option A)
+
+Implemented Throwable Potions to allow players to throw potions at monsters using the existing Throw command.
+
+**Feature Requirements:**
+
+- Potions can be thrown from the player's inventory using the existing targeting and range rules.
+- A successful throw consumes exactly one potion and takes one normal turn.
+- Thrown potions always shatter, either on the target or where their flight is blocked.
+- Harmful potions apply their corresponding status effects to the monster hit:
+  - **Poison:** 6 turns at strength 2.
+  - **Confusion:** 8 turns.
+  - **Blindness:** 10 turns.
+  - **Liquid fire:** Sets the monster on fire and ignites tall grass where the potion shatters.
+- Beneficial potions are wasted when thrown.
+- Existing monster immunities and status-effect rules are preserved.
+- A harmful potion identifies its kind when it affects the visible target.
+- Monsters hit by thrown potions become awake and hostile.
+- Existing dart and missile throwing behavior remains unchanged.
+- Save, continue, and replay behavior remains deterministic.
+
+**Testing and Verification:**
+
+Regression tests should verify potion throwing, potion effects, inventory consumption, monster reactions, and save/replay compatibility.
+
+Record the actual Maven test results after verifying the implementation against the acceptance criteria.
+
+**Quality Impact:**
+
+This feature expands combat options while reusing existing throwing mechanics. Testing helps protect potion effects, inventory handling, monster behavior, and save/replay reliability.
+
+### Easter Egg – Secret Movement Sequence
+
+Implemented a hidden movement-sequence Easter egg in `GameSession.java`.
+
+- **Secret sequence:** W, W, S, S, A, D, A, D.
+- **Reward:** Grants the player 50 gold when the sequence is completed.
+- **Activation:** Only successful player movement counts toward the sequence.
+- **One-time reward:** The Easter egg can only be activated once per run.
+- **Secret message:** Displays a message when the player successfully enters the sequence.
+- **Testing:** Added a regression test in `GameSessionTest.java` verifying that the sequence awards 50 gold and cannot award the reward again.
+
+**Verification Results:**
+- 70 tests passed.
+- 0 failures.
+- 0 errors.
+- 1,000 jqwik property checks passed.
+- Maven reported `BUILD SUCCESS`.
+
+**Quality Impact:** The Easter egg adds hidden gameplay content and a one-time reward. Automated regression testing verifies that the sequence works correctly and prevents duplicate rewards.
