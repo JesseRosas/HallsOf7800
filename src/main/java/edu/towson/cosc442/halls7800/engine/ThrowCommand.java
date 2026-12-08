@@ -33,7 +33,8 @@ public record ThrowCommand(int slot) implements Command {
             return CommandResult.rejected("You don't have that item.");
         }
         if (!(item instanceof ThrownWeapon)
-                && !(item instanceof Potion potion && potion.kind() == Potion.Kind.POISON)) {
+                && !(item instanceof Potion potion && (potion.kind() == Potion.Kind.POISON
+                    || potion.kind() == Potion.Kind.CONFUSION || potion.kind() == Potion.Kind.BLINDNESS))) {
             return CommandResult.rejected("That isn't made for throwing.");
         }
         Monster target = nearestTarget(session);
@@ -48,10 +49,24 @@ public record ThrowCommand(int slot) implements Command {
             if (landing.equals(target.position())) {
                 target.alert();
                 target.setLastKnownPlayerPosition(player.position());
-                EffectManager.Outcome outcome = target.applyEffect(EffectType.POISONED, 6, 2);
+                EffectType effect = switch (potion.kind()) {
+                    case POISON -> EffectType.POISONED;
+                    case CONFUSION -> EffectType.CONFUSED;
+                    case BLINDNESS -> EffectType.BLINDED;
+                    default -> throw new IllegalStateException("Unexpected thrown potion " + potion.kind());
+                };
+                int duration = switch (potion.kind()) {
+                    case POISON -> 6;
+                    case CONFUSION -> 8;
+                    case BLINDNESS -> 10;
+                    default -> throw new IllegalStateException("Unexpected thrown potion " + potion.kind());
+                };
+                int magnitude = potion.kind() == Potion.Kind.POISON ? 2 : 0;
+                EffectManager.Outcome outcome = target.applyEffect(effect, duration, magnitude);
                 if (outcome == EffectManager.Outcome.APPLIED || outcome == EffectManager.Outcome.STACKED) {
                     session.identification().learn(potion.kind());
-                    session.message("The potion shatters and poisons " + target.object() + ".");
+                    session.message("The potion shatters and " + target.subject() + " "
+                            + target.verb("are") + " " + effect.adjective() + ".");
                 } else {
                     session.message("The potion shatters, but " + target.object() + " is unaffected.");
                 }
