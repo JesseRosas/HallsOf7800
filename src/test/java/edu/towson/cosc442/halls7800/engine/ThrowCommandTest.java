@@ -18,6 +18,30 @@ import org.junit.jupiter.api.Test;
 class ThrowCommandTest {
 
     @Test
+    void repeatedPoisonPotionsIntensifyEffect() {
+        GameSession game = new GameSession(7L,
+                new FixedFloorSource().add("Room", "#######", "#@....#", "#######"), "Tester");
+        Position targetPosition = new Position(4, 1);
+        Monster target = new Monster(MonsterType.GIANT_RAT, targetPosition, false);
+        game.addMonster(target);
+        Potion potions = new Potion(Potion.Kind.POISON, 2);
+        assertTrue(game.player().inventory().add(potions));
+        int slot = game.player().inventory().indexOf(potions);
+        ThrowCommand command = new ThrowCommand(slot);
+
+        assertTrue(command.execute(game).performed());
+        assertEquals(6, target.effects().remaining(EffectType.POISONED));
+        assertEquals(2, target.effects().magnitude(EffectType.POISONED));
+
+        assertTrue(command.execute(game).performed());
+        assertEquals(6, target.effects().remaining(EffectType.POISONED));
+        assertEquals(4, target.effects().magnitude(EffectType.POISONED));
+        assertFalse(game.player().inventory().contains(potions));
+        assertTrue(game.identification().isKnown(Potion.Kind.POISON));
+        assertTrue(game.itemsAt(targetPosition).isEmpty());
+    }
+
+    @Test
     void resistedPotionEffectsDoNotIdentifyPotionAndStillAlertTarget() {
         Potion.Kind[] potions = {Potion.Kind.POISON, Potion.Kind.LIQUID_FIRE, Potion.Kind.LIQUID_FIRE};
         MonsterType[] monsters = {MonsterType.MEMORY_LEAK_OOZE, MonsterType.FIREWALL_ELEMENTAL,
