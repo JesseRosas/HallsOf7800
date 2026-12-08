@@ -19,10 +19,14 @@ import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.engine.SearchCommand;
 import edu.towson.cosc442.halls7800.engine.StairsCommand;
+import edu.towson.cosc442.halls7800.engine.ThrowCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
+import edu.towson.cosc442.halls7800.item.Potion;
+import edu.towson.cosc442.halls7800.item.ThrownWeapon;
 import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.world.Direction;
+import edu.towson.cosc442.halls7800.world.LineOfSight;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Trap;
 import java.nio.file.Path;
@@ -31,6 +35,53 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ReplayRunnerTest {
+
+    @Test
+    void savedRunRestoresStateAfterPotionThrow(@TempDir Path saveDirectory) {
+        GameSession original = GameFactory.newGame(61L, "Ada", Difficulty.GRADUATE);
+        move(original, NORTH_EAST, 3);
+        move(original, SOUTH_EAST, 1);
+        move(original, NORTH_EAST, 5);
+        move(original, EAST, 4);
+        assertTrue(original.submit(StairsCommand.descend()).performed());
+
+        List<Direction> route = List.of(NORTH, NORTH, WEST, WEST, WEST, WEST, WEST, WEST,
+                WEST, WEST, WEST, WEST, SOUTH, SOUTH, SOUTH, SOUTH, SOUTH_EAST,
+                SOUTH_WEST, SOUTH_WEST, WEST, WEST, WEST, WEST, WEST, WEST, WEST, WEST,
+                NORTH_WEST, WEST, SOUTH_WEST, SOUTH_WEST);
+        for (Direction direction : route) {
+            boolean targetAvailable = original.monsters().stream().anyMatch(monster ->
+                    original.player().position().distanceTo(monster.position()) <= ThrownWeapon.RANGE
+                    && original.currentFloor().isVisible(monster.position())
+                    && LineOfSight.isClear(original.floor(), original.player().position(), monster.position()));
+            if (targetAvailable) {
+                break;
+            }
+            assertTrue(original.submit(new MoveCommand(direction)).performed());
+        }
+
+        Potion potion = original.player().inventory().ofType(Potion.class).stream()
+                .filter(item -> item.kind() == Potion.Kind.HEALING).findFirst().orElseThrow();
+        int slot = original.player().inventory().indexOf(potion);
+        int quantityBeforeThrow = potion.quantity();
+        assertTrue(original.submit(new ThrowCommand(slot)).performed());
+        assertTrue(original.messages().all().stream().anyMatch(entry -> entry.text().contains("wasted")));
+
+        SaveStore store = new SaveStore(saveDirectory);
+        store.saveRun(RunRecord.of(original));
+        RunRecord saved = store.loadRun().orElseThrow();
+        assertEquals(new ThrowCommand(slot).encode(), saved.actions().get(saved.actions().size() - 1));
+        GameSession restored = ReplayRunner.replay(saved);
+
+        assertEquals(original.turn(), restored.turn());
+        assertEquals(original.depth(), restored.depth());
+        assertEquals(original.player().position(), restored.player().position());
+        assertEquals(original.player().hp(), restored.player().hp());
+        assertEquals(monsterStates(original), monsterStates(restored));
+        assertEquals(quantityBeforeThrow - 1, restored.player().inventory().ofType(Potion.class).stream()
+                .filter(item -> item.kind() == Potion.Kind.HEALING).mapToInt(Potion::quantity).sum());
+        assertEquals(original.render(), restored.render());
+    }
 
     @Test
     void savedRecordReplaysToTheSameState() {
